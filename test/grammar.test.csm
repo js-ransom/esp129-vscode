@@ -1,0 +1,90 @@
+# SYNTAX TEST "source.csm" "OpenCSM grammar"
+
+DESPMTR   span       17.0     # total span
+# <------- storage.type.parameter.csm
+#         ^^^^ variable.other.definition.csm
+#                    ^^^^ constant.numeric.csm
+#                             ^^^^^^^^^^^^ comment.line.number-sign.csm
+
+despmtr   chord      1.35
+# <------- storage.type.parameter.csm
+
+SET       ytip       span/2+tand(sweep)
+#                    ^^^^ variable.other.csm
+#                        ^ keyword.operator.arithmetic.csm
+#                           ^^^^ support.function.builtin.csm
+
+BOX       0  -half_w  0  1.5e+2  1  1
+# <--- support.function.primitive.csm
+#                        ^^^^^^ constant.numeric.csm
+
+PATBEG    i  4
+# <------ keyword.control.flow.csm
+#         ^ variable.other.definition.csm
+   UNION
+#  ^^^^^ support.function.boolean.csm
+PATEND
+# <------ keyword.control.flow.csm
+
+IFTHEN    a GT b AND x.size EQ 3
+# <------ keyword.control.conditional.csm
+#           ^^ keyword.operator.comparison.csm
+#                ^^^ keyword.operator.logical.csm
+#                     ^ punctuation.accessor.csm
+#                      ^^^^ support.variable.property.csm
+ENDIF
+
+UDPRIM    naca     thickness tt  camber 0.02
+# <------ support.function.primitive.csm
+#         ^^^^ entity.name.type.udp.csm
+#                  ^^^^^^^^^ variable.parameter.argument.csm
+#                            ^^ variable.other.csm
+#                                ^^^^^^ variable.parameter.argument.csm
+#                                       ^^^^ constant.numeric.csm
+
+UDPRIM    $$/wing  span 2
+#         ^^^^^^^ entity.name.type.udp.csm
+
+ATTRIBUTE _color   $steelblue
+# <--------- keyword.other.misc.csm
+#         ^^^^^^ entity.other.attribute-name.csm
+#                  ^ punctuation.definition.string.begin.csm
+#                   ^^^^^^^^^ string.unquoted.dollar.csm
+
+STORE     wing
+#         ^^^^ entity.name.label.body.csm
+
+SELECT    face  @iface
+#         ^^^^ constant.language.select-type.csm
+#               ^^^^^^ variable.language.at-parameter.csm
+
+SET       area0  "length * width"
+#                ^ punctuation.definition.group.begin.csm
+#                        ^ meta.group.quoted.csm keyword.operator.arithmetic.csm
+
+SET       names  $"wing;\  a continuation inside the quotes
+#                ^^ string.quoted.double.csm
+#                       ^ punctuation.separator.continuation.line.csm
+#                          ^^^^^^^^^^^^ comment.line.continuation.csm
+                   tail;"
+#                  ^^^^^ string.quoted.double.csm
+
+TRANSLATE 1  \  continued
+          2  3
+#         ^ constant.numeric.csm
+
+UDPRIM    editAttr  filename <<
+#                   ^^^^^^^^ variable.parameter.argument.csm
+#                            ^^ punctuation.definition.inline-data.begin.csm
+   FACE HAS tagType=upper
+#  ^^^^^^^^^^^^^^^^^^^^^^ string.unquoted.inline-data.csm
+>>
+# <-- punctuation.definition.inline-data.end.csm
+
+Translate 1 0 0
+# <--------- invalid.illegal.unknown-statement.csm
+
+END
+# <--- keyword.control.end.csm
+BOX 0 0 0 1 1 1
+# <--------------- comment.block.ignored-after-end.csm

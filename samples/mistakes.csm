@@ -1,0 +1,28 @@
+# mistakes.csm -- open this to see the checker at work.
+# Every line marked "<-" has a deliberate mistake. Hover the squiggle, or put
+# the cursor on it and press Cmd+. to apply the suggested fix.
+
+DESPMTR   span      17.0
+DESPMTR   chord     1.35
+CFGPMTR   nribs     4
+
+Box       0  0  0  span  chord  0.1          # <- mixed case: must be BOX or box
+STORE     wing
+TRANSLAT  0  0  1                            # <- misspelt TRANSLATE
+SET       area      spna*chord               # <- 'spna' is not defined (span)
+SET       aspect    span^2/aera              # <- 'aera' -> area
+SET       half      sqr(span)/2              # <- 'sqr' is not a function (sqrt)
+SET       vol       @volum                   # <- '@volum' -> @volume
+SET       n         span.siz                 # <- '.siz' -> .size
+CYLINDER  0  0  0  1  0  0                   # <- CYLINDER needs 7 arguments
+UDPRIM    nacca  thickness 0.12              # <- 'nacca' -> naca
+UDPRIM    naca   thicknes  0.12              # <- argument 'thicknes' -> thickness
+EXTRUDE   0  0  1  \  extrude up             # <- '\' swallows the ROTATEX line
+ROTATEX   90  0  0
+RESTORE   wingg                              # <- nothing STOREd as 'wingg' (wing)
+
+PATBEG    i  nribs
+   SET    x  i*span/nribs
+ENDIF                                        # <- ENDIF closing a PATBEG
+
+END

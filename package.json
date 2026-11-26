@@ -1,0 +1,215 @@
+{
+  "name": "esp129-opencsm",
+  "displayName": "ESP 1.29 OpenCSM (.csm / .udc)",
+  "description": "Syntax highlighting, error checking with suggested fixes, hovers, completions, colour themes and a live ESP side panel for Engineering Sketch Pad (ESP 1.29) OpenCSM files.",
+  "version": "0.2.0",
+  "publisher": "local-esp129",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/js-ransom/esp129-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/js-ransom/esp129-vscode/issues"
+  },
+  "homepage": "https://github.com/js-ransom/esp129-vscode#readme",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets",
+    "Themes"
+  ],
+  "keywords": [
+    "ESP",
+    "Engineering Sketch Pad",
+    "OpenCSM",
+    "csm",
+    "udc",
+    "CAD"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:opencsm"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "opencsm",
+        "aliases": [
+          "OpenCSM (ESP)",
+          "OpenCSM",
+          "csm"
+        ],
+        "extensions": [
+          ".csm",
+          ".udc"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "opencsm",
+        "scopeName": "source.csm",
+        "path": "./syntaxes/opencsm.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "ESP Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/esp-dark-color-theme.json"
+      },
+      {
+        "label": "ESP Light",
+        "uiTheme": "vs",
+        "path": "./themes/esp-light-color-theme.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "opencsm",
+        "path": "./snippets/opencsm.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "esp129.runBeside",
+        "title": "Run and Show Beside",
+        "category": "ESP",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "esp129.rebuildViewer",
+        "title": "Rebuild Model in Side Panel",
+        "category": "ESP",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "esp129.openInEsp",
+        "title": "Open in ESP (web browser)",
+        "category": "ESP",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "esp129.buildBatch",
+        "title": "Build in Batch Mode (no browser)",
+        "category": "ESP",
+        "icon": "$(tools)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "esp129.runBeside",
+          "when": "editorLangId == opencsm && resourceExtname == .csm",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "esp129.runBeside",
+          "when": "editorLangId == opencsm && resourceExtname == .csm",
+          "group": "navigation@0"
+        },
+        {
+          "command": "esp129.openInEsp",
+          "when": "editorLangId == opencsm && resourceExtname == .csm",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp129.buildBatch",
+          "when": "editorLangId == opencsm && resourceExtname == .csm",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "esp129.runBeside",
+          "when": "editorLangId == opencsm"
+        },
+        {
+          "command": "esp129.rebuildViewer",
+          "when": "editorLangId == opencsm"
+        },
+        {
+          "command": "esp129.openInEsp",
+          "when": "editorLangId == opencsm"
+        },
+        {
+          "command": "esp129.buildBatch",
+          "when": "editorLangId == opencsm"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ESP / OpenCSM",
+      "properties": {
+        "esp129.espRoot": {
+          "type": "string",
+          "default": "~/ESP129/EngSketchPad",
+          "description": "ESP_ROOT folder (the one that contains ESPenv.sh). Used by 'Open in ESP' and to find $$/ .udc files."
+        },
+        "esp129.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check .csm/.udc files for typos, undefined parameters and unmatched blocks as you type."
+        },
+        "esp129.diagnostics.undefinedSeverity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "information"
+          ],
+          "default": "warning",
+          "description": "How to show parameters that are used but never defined."
+        },
+        "esp129.viewer.rebuildOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "When the side panel is open, rebuild the model each time you save the .csm (or a .udc next to it)."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[opencsm]": {
+        "editor.tabSize": 3,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": true,
+        "editor.wordBasedSuggestions": "off",
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": false,
+          "strings": false
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "esp129.runBeside",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorLangId == opencsm"
+      }
+    ]
+  },
+  "scripts": {
+    "build:docs": "node scripts/extract-docs.js",
+    "build:grammar": "node scripts/build-grammar.js",
+    "build": "npm run build:docs && npm run build:grammar",
+    "test": "npm run test:grammar && npm run test:analyzer",
+    "test:grammar": "vscode-tmgrammar-test -g syntaxes/opencsm.tmLanguage.json \"test/grammar.test.csm\"",
+    "test:analyzer": "node --test test/analyzer.test.js",
+    "test:corpus": "node test/corpus.js . ~/ESP129/EngSketchPad",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.2.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}

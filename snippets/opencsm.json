@@ -1,0 +1,147 @@
+{
+  "File header": {
+    "prefix": "header",
+    "body": [
+      "# ${TM_FILENAME_BASE}.csm",
+      "# ${1:what this model is}",
+      "#",
+      "# Units: ${2:metres}.  Axes: ${3:x aft, y right, z up}.",
+      "",
+      "# ------------------------------------------------------------ parameters",
+      "DESPMTR   ${4:name}   ${5:value}",
+      "",
+      "$0",
+      "",
+      "END"
+    ],
+    "description": "New .csm file skeleton"
+  },
+  "Section banner": {
+    "prefix": "section",
+    "body": ["# ============================================================ ${1:NAME}", "$0"],
+    "description": "Section banner comment (shows in the Outline)"
+  },
+  "DESPMTR with bounds": {
+    "prefix": "despmtr",
+    "body": ["DESPMTR   ${1:name}   ${2:value}", "LBOUND    ${1:name}   ${3:lower}", "UBOUND    ${1:name}   ${4:upper}", "$0"],
+    "description": "Design parameter with lower/upper bounds"
+  },
+  "DESPMTR array": {
+    "prefix": "despmtr-array",
+    "body": ["DIMENSION ${1:name}   ${2:1}  ${3:3}", "DESPMTR   ${1:name}   \"${4:0; 0; 0}\"", "$0"],
+    "description": "Array design parameter (DIMENSION + values)"
+  },
+  "CFGPMTR": {
+    "prefix": "cfgpmtr",
+    "body": ["CFGPMTR   ${1:name}   ${2:value}", "$0"],
+    "description": "Configuration parameter"
+  },
+  "SET": {
+    "prefix": "set",
+    "body": ["SET       ${1:name}   ${2:expression}", "$0"],
+    "description": "Local variable"
+  },
+  "BOX": {
+    "prefix": "box",
+    "body": ["BOX       ${1:xbase}  ${2:ybase}  ${3:zbase}  ${4:dx}  ${5:dy}  ${6:dz}", "$0"],
+    "description": "Box primitive"
+  },
+  "CYLINDER": {
+    "prefix": "cylinder",
+    "body": ["CYLINDER  ${1:xbeg} ${2:ybeg} ${3:zbeg}  ${4:xend} ${5:yend} ${6:zend}  ${7:radius}", "$0"],
+    "description": "Cylinder primitive"
+  },
+  "SPHERE": {
+    "prefix": "sphere",
+    "body": ["SPHERE    ${1:xcent} ${2:ycent} ${3:zcent}  ${4:radius}", "$0"],
+    "description": "Sphere primitive"
+  },
+  "CONE": {
+    "prefix": "cone",
+    "body": ["CONE      ${1:xvrtx} ${2:yvrtx} ${3:zvrtx}  ${4:xbase} ${5:ybase} ${6:zbase}  ${7:radius}", "$0"],
+    "description": "Cone primitive"
+  },
+  "PATBEG loop": {
+    "prefix": "patbeg",
+    "body": ["PATBEG    ${1:i}  ${2:n}", "   $0", "PATEND"],
+    "description": "Pattern (loop) block"
+  },
+  "IFTHEN": {
+    "prefix": "ifthen",
+    "body": ["IFTHEN    ${1:a}  ${2|EQ,NE,LT,LE,GT,GE|}  ${3:b}", "   $0", "ENDIF"],
+    "description": "IFTHEN ... ENDIF"
+  },
+  "IFTHEN ELSE": {
+    "prefix": "ifelse",
+    "body": ["IFTHEN    ${1:a}  ${2|EQ,NE,LT,LE,GT,GE|}  ${3:b}", "   $4", "ELSE", "   $0", "ENDIF"],
+    "description": "IFTHEN ... ELSE ... ENDIF"
+  },
+  "CATBEG": {
+    "prefix": "catbeg",
+    "body": ["CATBEG    \\$${1|all,did_not_create_body,illegal_value,face_not_found,edge_not_found,file_not_found|}", "   $0", "CATEND"],
+    "description": "Catch a signal (error) block"
+  },
+  "Loft with BLEND": {
+    "prefix": "blend",
+    "body": ["MARK", "   ${1:UDPRIM    ellipse  ry 0.5  rz 0.5}", "   TRANSLATE ${2:0}  0  0", "   $0", "BLEND"],
+    "description": "MARK ... BLEND loft through cross-sections"
+  },
+  "Loft with RULE": {
+    "prefix": "rule",
+    "body": ["MARK", "   $0", "RULE"],
+    "description": "MARK ... RULE ruled loft"
+  },
+  "Sketch": {
+    "prefix": "skbeg",
+    "body": [
+      "SKBEG     ${1:0}  ${2:0}  ${3:0}",
+      "   LINSEG    ${4:1}  ${5:0}  0",
+      "   LINSEG    ${6:1}  ${7:1}  0",
+      "   LINSEG    ${1:0}  ${2:0}  ${3:0}",
+      "SKEND",
+      "$0"
+    ],
+    "description": "Closed sketch (SKBEG ... SKEND)"
+  },
+  "NACA airfoil section": {
+    "prefix": "naca",
+    "body": [
+      "UDPRIM    naca     thickness ${1:0.12}  camber ${2:0.02}",
+      "ROTATEX   90  0  0",
+      "SCALE     ${3:chord}",
+      "TRANSLATE ${4:x}  ${5:y}  ${6:z}",
+      "$0"
+    ],
+    "description": "NACA section rotated into the xz-plane, scaled and placed"
+  },
+  "Ellipse section": {
+    "prefix": "ellipse",
+    "body": ["UDPRIM    ellipse  ry ${1:0.3}  rz ${2:0.4}", "TRANSLATE ${3:x}  0  ${4:0}", "$0"],
+    "description": "Elliptical cross-section in the yz-plane"
+  },
+  "STORE / RESTORE": {
+    "prefix": "store",
+    "body": ["STORE     ${1:name}", "$0"],
+    "description": "Store the Body on top of the stack"
+  },
+  "ATTRIBUTE colour": {
+    "prefix": "color",
+    "body": ["ATTRIBUTE _color   \\$${1|red,green,blue,yellow,magenta,cyan,white,black,lred,lgreen,lblue|}", "$0"],
+    "description": "Colour the Body in ESP"
+  },
+  "UDC skeleton": {
+    "prefix": "udc",
+    "body": [
+      "# ${TM_FILENAME_BASE}.udc",
+      "# ${1:what this component builds}",
+      "",
+      "INTERFACE ${2:arg1}   in   ${3:0}",
+      "INTERFACE ${4:result} out  0",
+      "",
+      "$0",
+      "",
+      "END"
+    ],
+    "description": "User-defined component (.udc) skeleton"
+  }
+}

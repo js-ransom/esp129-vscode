@@ -1,0 +1,298 @@
+{
+  "$schema": "vscode://schemas/color-theme",
+  "name": "ESP Dark",
+  "type": "dark",
+  "semanticHighlighting": false,
+  "colors": {
+    "editor.background": "#1A1D24",
+    "editor.foreground": "#D4D9E1",
+    "editor.lineHighlightBackground": "#232832",
+    "editor.selectionBackground": "#3A4558",
+    "editor.inactiveSelectionBackground": "#2E3542",
+    "editorCursor.foreground": "#FFCC66",
+    "editorLineNumber.foreground": "#4B5363",
+    "editorLineNumber.activeForeground": "#AAB2BF",
+    "editorIndentGuide.background1": "#2A303B",
+    "editorIndentGuide.activeBackground1": "#4B5363",
+    "editorBracketMatch.background": "#3A455880",
+    "editorBracketMatch.border": "#89DDFF80",
+    "editorError.foreground": "#FF5370",
+    "editorWarning.foreground": "#FFCB6B",
+    "editorInfo.foreground": "#82AAFF",
+    "editorGutter.background": "#1A1D24",
+    "sideBar.background": "#16191F",
+    "sideBar.foreground": "#AAB2BF",
+    "activityBar.background": "#14171C",
+    "activityBar.foreground": "#D4D9E1",
+    "statusBar.background": "#14171C",
+    "statusBar.foreground": "#AAB2BF",
+    "titleBar.activeBackground": "#14171C",
+    "tab.activeBackground": "#1A1D24",
+    "tab.inactiveBackground": "#16191F",
+    "tab.activeBorderTop": "#61AFEF",
+    "editorGroupHeader.tabsBackground": "#16191F",
+    "panel.background": "#16191F",
+    "terminal.background": "#16191F",
+    "focusBorder": "#61AFEF80"
+  },
+  "tokenColors": [
+    {
+      "name": "comment",
+      "scope": [
+        "comment",
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#6C7889",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "ignored",
+      "scope": [
+        "comment.block.ignored-after-end.csm"
+      ],
+      "settings": {
+        "foreground": "#4E5562",
+        "fontStyle": "italic strikethrough"
+      }
+    },
+    {
+      "name": "flow",
+      "scope": [
+        "keyword.control",
+        "keyword.control.end.csm",
+        "punctuation.separator.continuation.line.csm"
+      ],
+      "settings": {
+        "foreground": "#C792EA",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "decl",
+      "scope": [
+        "storage.type",
+        "storage.type.parameter.csm"
+      ],
+      "settings": {
+        "foreground": "#E5C07B",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "defName",
+      "scope": [
+        "variable.other.definition.csm",
+        "entity.name.variable"
+      ],
+      "settings": {
+        "foreground": "#FFD580"
+      }
+    },
+    {
+      "name": "primitive",
+      "scope": [
+        "support.function.primitive.csm"
+      ],
+      "settings": {
+        "foreground": "#61AFEF",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "grown",
+      "scope": [
+        "support.function.grown.csm",
+        "support.function.applied.csm"
+      ],
+      "settings": {
+        "foreground": "#56B6C2",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "boolean",
+      "scope": [
+        "support.function.boolean.csm"
+      ],
+      "settings": {
+        "foreground": "#FF6B81",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "transform",
+      "scope": [
+        "support.function.transform.csm"
+      ],
+      "settings": {
+        "foreground": "#98C379"
+      }
+    },
+    {
+      "name": "sketch",
+      "scope": [
+        "support.function.sketch.csm"
+      ],
+      "settings": {
+        "foreground": "#B5CEA8"
+      }
+    },
+    {
+      "name": "stack",
+      "scope": [
+        "keyword.other.stack.csm"
+      ],
+      "settings": {
+        "foreground": "#D7BA7D"
+      }
+    },
+    {
+      "name": "misc",
+      "scope": [
+        "keyword.other.misc.csm"
+      ],
+      "settings": {
+        "foreground": "#A9B7C6"
+      }
+    },
+    {
+      "name": "label",
+      "scope": [
+        "entity.name.label"
+      ],
+      "settings": {
+        "foreground": "#D7BA7D",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "udp",
+      "scope": [
+        "entity.name.type",
+        "entity.name.class"
+      ],
+      "settings": {
+        "foreground": "#61AFEF",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "argName",
+      "scope": [
+        "variable.parameter"
+      ],
+      "settings": {
+        "foreground": "#8FA1B3",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "attrName",
+      "scope": [
+        "entity.other.attribute-name"
+      ],
+      "settings": {
+        "foreground": "#E5C07B",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "string",
+      "scope": [
+        "string",
+        "punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#ECC48D"
+      }
+    },
+    {
+      "name": "number",
+      "scope": [
+        "constant.numeric",
+        "constant.language"
+      ],
+      "settings": {
+        "foreground": "#F78C6C"
+      }
+    },
+    {
+      "name": "atParam",
+      "scope": [
+        "variable.language",
+        "constant.character.escape"
+      ],
+      "settings": {
+        "foreground": "#FF79C6"
+      }
+    },
+    {
+      "name": "builtin",
+      "scope": [
+        "support.function.builtin",
+        "entity.name.function",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#7FDBCA"
+      }
+    },
+    {
+      "name": "property",
+      "scope": [
+        "support.variable.property",
+        "variable.other.property"
+      ],
+      "settings": {
+        "foreground": "#7FDBCA",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "operator",
+      "scope": [
+        "keyword.operator",
+        "punctuation.definition.group",
+        "punctuation.section.brackets"
+      ],
+      "settings": {
+        "foreground": "#89DDFF"
+      }
+    },
+    {
+      "name": "logic",
+      "scope": [
+        "keyword.operator.comparison.csm",
+        "keyword.operator.logical.csm",
+        "keyword"
+      ],
+      "settings": {
+        "foreground": "#C792EA",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "invalid",
+      "scope": [
+        "invalid",
+        "invalid.illegal"
+      ],
+      "settings": {
+        "foreground": "#FF5370",
+        "fontStyle": "underline"
+      }
+    },
+    {
+      "name": "selectType",
+      "scope": [
+        "constant.language.select-type.csm"
+      ],
+      "settings": {
+        "foreground": "#C3E88D",
+        "fontStyle": "italic"
+      }
+    }
+  ]
+}

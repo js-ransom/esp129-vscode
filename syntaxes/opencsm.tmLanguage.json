@@ -1,0 +1,825 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "OpenCSM",
+  "scopeName": "source.csm",
+  "fileTypes": [
+    "csm",
+    "udc"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#end-of-model"
+    },
+    {
+      "include": "#statements"
+    },
+    {
+      "include": "#unknown-statement"
+    },
+    {
+      "include": "#expression"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        {
+          "match": "(#).*$",
+          "name": "comment.line.number-sign.csm",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.csm"
+            }
+          }
+        }
+      ]
+    },
+    "continuation": {
+      "begin": "(\\\\)(.*)$",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.separator.continuation.line.csm"
+        },
+        "2": {
+          "name": "comment.line.continuation.csm"
+        }
+      },
+      "end": "^"
+    },
+    "end-of-model": {
+      "begin": "^\\s*(end|END)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.end.csm"
+        }
+      },
+      "end": "(?!)",
+      "contentName": "comment.block.ignored-after-end.csm"
+    },
+    "statements": {
+      "patterns": [
+        {
+          "begin": "^\\s*(despmtr|DESPMTR)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(cfgpmtr|CFGPMTR)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(conpmtr|CONPMTR)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(outpmtr|OUTPMTR)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(lbound|LBOUND)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(ubound|UBOUND)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(dimension|DIMENSION)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(set|SET)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(interface|INTERFACE)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.parameter.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(getattr|GETATTR)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.misc.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(patbeg|PATBEG)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.flow.csm"
+            },
+            "2": {
+              "name": "variable.other.definition.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(ifthen|IFTHEN|elseif|ELSEIF|patbreak|PATBREAK|assert|ASSERT)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.conditional.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "match": "(?<![\\w@:])\\$?(eq|ne|lt|le|gt|ge|EQ|NE|LT|LE|GT|GE)\\b",
+              "name": "keyword.operator.comparison.csm"
+            },
+            {
+              "match": "(?<![\\w@:])\\$?(and|or|xor|AND|OR|XOR)\\b",
+              "name": "keyword.operator.logical.csm"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(udprim|UDPRIM|udparg|UDPARG)\\b(?:\\s+(\"[^\"]*\"|[^\\s#\\\\]+))?",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.primitive.csm"
+            },
+            "2": {
+              "name": "entity.name.type.udp.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "begin": "<<",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.inline-data.begin.csm"
+                }
+              },
+              "end": "^\\s*(>>)",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.inline-data.end.csm"
+                }
+              },
+              "contentName": "string.unquoted.inline-data.csm"
+            },
+            {
+              "match": "(?<=\\s)([A-Za-z_][\\w]*)(?:\\s+(?!<<)(\"[^\"]*\"|[^\\s#\\\\]+))?",
+              "captures": {
+                "1": {
+                  "name": "variable.parameter.argument.csm"
+                },
+                "2": {
+                  "patterns": [
+                    {
+                      "include": "#expression"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(store|STORE|restore|RESTORE)\\b(?:\\s+(\\.\\.\\.?|\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.stack.csm"
+            },
+            "2": {
+              "name": "entity.name.label.body.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(attribute|ATTRIBUTE)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*|_\\w*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.misc.csm"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(name|NAME|csystem|CSYSTEM|applycsys|APPLYCSYS)\\b(?:\\s+(\\$?[A-Za-z:@][\\w:@]*))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.misc.csm"
+            },
+            "2": {
+              "name": "entity.name.label.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(select|SELECT)\\b(?:\\s+(\\$?(?:body|BODY|face|FACE|edge|EDGE|node|NODE|loop|LOOP|add|ADD|sub|SUB|not|NOT|sort|SORT|flip|FLIP)\\b))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.misc.csm"
+            },
+            "2": {
+              "name": "constant.language.select-type.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(else|ELSE|endif|ENDIF|patend|PATEND|catbeg|CATBEG|catend|CATEND|throw|THROW|macbeg|MACBEG|macend|MACEND|recall|RECALL)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.flow.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(solbeg|SOLBEG|solcon|SOLCON|solend|SOLEND|optbeg|OPTBEG|optend|OPTEND)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.solver.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(box|BOX|sphere|SPHERE|cone|CONE|cylinder|CYLINDER|torus|TORUS|import|IMPORT|point|POINT)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.primitive.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(extrude|EXTRUDE|revolve|REVOLVE|rule|RULE|blend|BLEND|loft|LOFT|sweep|SWEEP)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.grown.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(fillet|FILLET|chamfer|CHAMFER|hollow|HOLLOW)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.applied.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(union|UNION|subtract|SUBTRACT|intersect|INTERSECT|join|JOIN|combine|COMBINE|connect|CONNECT|extract|EXTRACT|elevate|ELEVATE)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.boolean.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(translate|TRANSLATE|rotatex|ROTATEX|rotatey|ROTATEY|rotatez|ROTATEZ|scale|SCALE|mirror|MIRROR|reorder|REORDER)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.transform.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(skbeg|SKBEG|skvar|SKVAR|skcon|SKCON|linseg|LINSEG|cirarc|CIRARC|arc|ARC|spline|SPLINE|sslope|SSLOPE|bezier|BEZIER|skend|SKEND)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.sketch.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(mark|MARK|group|GROUP)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.stack.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(evaluate|EVALUATE|dump|DUMP|message|MESSAGE|project|PROJECT|special|SPECIAL|prefix|PREFIX)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.misc.csm"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "unknown-statement": {
+      "match": "^\\s*([A-Za-z][\\w]*)",
+      "captures": {
+        "1": {
+          "name": "invalid.illegal.unknown-statement.csm"
+        }
+      }
+    },
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.group.begin.csm"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.group.end.csm"
+            }
+          },
+          "name": "meta.group.quoted.csm",
+          "patterns": [
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#expression-core"
+            }
+          ]
+        },
+        {
+          "include": "#expression-core"
+        }
+      ]
+    },
+    "expression-core": {
+      "patterns": [
+        {
+          "begin": "\\$\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.csm"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.csm"
+            }
+          },
+          "name": "string.quoted.double.csm",
+          "patterns": [
+            {
+              "include": "#continuation"
+            }
+          ]
+        },
+        {
+          "begin": "\\$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.csm"
+            }
+          },
+          "end": "(?=[\\s,+)#\"\\\\]|$)",
+          "name": "string.unquoted.dollar.csm",
+          "patterns": [
+            {
+              "match": "'[,+)]",
+              "name": "constant.character.escape.csm"
+            }
+          ]
+        },
+        {
+          "match": "@[A-Za-z][\\w@:]*",
+          "name": "variable.language.at-parameter.csm"
+        },
+        {
+          "match": "\\b(pi|min|max|sqrt|abs|int|nint|ceil|floor|mod|sign|exp|log|log10|sin|sind|asin|asind|cos|cosd|acos|acosd|tan|tand|atan|atand|atan2|atan2d|hypot|hypot3|incline|Xcent|Ycent|Xmidl|Ymidl|seglen|radius|sweep|turnang|dip|smallang|val2str|str2val|findstr|slice|token|strlen|filename|path|prefix|ifzero|ifpos|ifneg|ifmatch|ifnan)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.csm"
+            }
+          }
+        },
+        {
+          "match": "(?<=[\\w\\]@:])(\\.)(nrow|ncol|size|sum|norm|min|max|dot)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.csm"
+            },
+            "2": {
+              "name": "support.variable.property.csm"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w@:.$])(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?",
+          "name": "constant.numeric.csm"
+        },
+        {
+          "match": "[-+*/^]",
+          "name": "keyword.operator.arithmetic.csm"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.separator.multivalue.csm"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.csm"
+        },
+        {
+          "match": "[\\[\\]]",
+          "name": "punctuation.section.brackets.csm"
+        },
+        {
+          "match": "[()]",
+          "name": "punctuation.section.parens.csm"
+        },
+        {
+          "match": "[A-Za-z:][\\w@:]*",
+          "name": "variable.other.csm"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# sample.csm -- ESP 1.29 / OpenCSM highlighting showcase
+# A small bracket: a plate with a row of holes, an airfoil strut and a tab.
+# Builds cleanly in ESP 1.29:  serveESP sample.csm -batch
+
+# ------------------------------------------------------------ parameters
+DIMENSION hole_x   1  3
+DESPMTR   hole_x   "0.5; 1.5; 2.5"
+DESPMTR   length   3.0
+LBOUND    length   1.0
+UBOUND    length   6.0
+DESPMTR   width    1.2
+DESPMTR   thick    0.15
+CFGPMTR   nholes   3
+CFGPMTR   series   2412
+CONPMTR   r_hole   0.12
+OUTPMTR   mass
+
+SET       half_w   width/2
+SET       area0    "length * width"      # quotes let an argument hold spaces
+SET       big      1.5e+2
+
+# ------------------------------------------------------------ plate
+BOX       0  -half_w  0  length  width  thick
+ATTRIBUTE _color   $steelblue
+ATTRIBUTE part     $plate
+
+# ------------------------------------------------------------ holes
+PATBEG    i  nholes
+   CYLINDER  hole_x[i]  0  -0.1   hole_x[i]  0  thick+0.1   r_hole
+   SUBTRACT
+PATEND
+
+IFTHEN    thick GT 0.1 AND hole_x.size EQ 3
+   MESSAGE   $holes_cut
+ELSE
+   MESSAGE   $thin_plate
+ENDIF
+
+STORE     plate
+
+# ------------------------------------------------------------ strut
+UDPRIM    naca     series series  thickness 0.12
+ROTATEX   90  0  0
+SCALE     0.6
+EXTRUDE   0  0.8  0                    # extrude along +y
+TRANSLATE length/2-0.3  \  a backslash joins the next line on
+          -0.4  thick
+RESTORE   plate
+UNION
+
+# ------------------------------------------------------------ sketched tab
+SKBEG     0  0  0
+   LINSEG    0.2  0    0
+   CIRARC    0.3  0.1  0   0.2  0.2  0
+   LINSEG    0    0.2  0
+   LINSEG    0    0    0
+SKEND
+EXTRUDE   0  0  thick
+TRANSLATE length-0.05  -0.1  0
+UNION
+
+# ------------------------------------------------------------ checks
+SELECT    body
+SET       mass     @volume*7850
+ASSERT    @itype   3
+MESSAGE   $mass=+val2str(mass,2)+$_kg
+
+END
+DESPMTR   ignored  1      # everything after END is ignored by OpenCSM

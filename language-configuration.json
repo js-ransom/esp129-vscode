@@ -1,0 +1,39 @@
+{
+  "comments": {
+    "lineComment": "#"
+  },
+  "brackets": [
+    ["(", ")"],
+    ["[", "]"]
+  ],
+  "autoClosingPairs": [
+    { "open": "(", "close": ")", "notIn": ["comment"] },
+    { "open": "[", "close": "]", "notIn": ["comment"] },
+    { "open": "\"", "close": "\"", "notIn": ["comment"] }
+  ],
+  "autoCloseBefore": ";:.,=}])> \n\t",
+  "surroundingPairs": [
+    ["(", ")"],
+    ["[", "]"],
+    ["\"", "\""]
+  ],
+  "wordPattern": "(@@?|\\$\\$?\\$?/?|::?)?[A-Za-z_][\\w@:]*|-?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?",
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(patbeg|PATBEG|ifthen|IFTHEN|elseif|ELSEIF|else|ELSE|catbeg|CATBEG|solbeg|SOLBEG|skbeg|SKBEG|macbeg|MACBEG|optbeg|OPTBEG|mark|MARK)\\b(?!.*\\b(patend|PATEND|endif|ENDIF)\\b)",
+    "decreaseIndentPattern": "^\\s*(patend|PATEND|endif|ENDIF|elseif|ELSEIF|else|ELSE|catend|CATEND|solend|SOLEND|skend|SKEND|macend|MACEND|optend|OPTEND|blend|BLEND|rule|RULE|loft|LOFT|group|GROUP)\\b"
+  },
+  "folding": {
+    "offSide": false,
+    "markers": {
+      "start": "^\\s*((patbeg|PATBEG|ifthen|IFTHEN|catbeg|CATBEG|solbeg|SOLBEG|skbeg|SKBEG|macbeg|MACBEG|optbeg|OPTBEG|mark|MARK)\\b|#\\s*region\\b)",
+      "end": "^\\s*((patend|PATEND|endif|ENDIF|catend|CATEND|solend|SOLEND|skend|SKEND|macend|MACEND|optend|OPTEND|blend|BLEND|rule|RULE|loft|LOFT|group|GROUP)\\b|#\\s*endregion\\b)"
+    }
+  },
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*#.*$",
+      "afterText": "^\\s*\\S",
+      "action": { "indent": "none", "appendText": "# " }
+    }
+  ]
+}

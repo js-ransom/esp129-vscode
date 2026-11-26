@@ -1,0 +1,2081 @@
+{
+ "source": "ESP 1.29 — extracted from ESP/ESP-help.html (OpenCSM.h), LGPL-2.1",
+ "commands": {
+  "applycsys": {
+   "signature": "APPLYCSYS $csysName ibody=0",
+   "summary": "transforms Group on top of stack so that their origins/orientations coincide with given csys",
+   "detail": "use:    transforms Group on top of stack so that their\n            origins/orientations coincide with given csys\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        if ibody>0, use csys associated with that Body\n        if ibody==0, then search for csys backward from\n           next-to-last Body on stack\n        if ibody==-1, transform Body on top of stack so\n           that its csys is moved to the origin\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $body_not_found\n           $insufficient_bodys_on_stack\n           $name_not_found"
+  },
+  "arc": {
+   "signature": "ARC xend yend zend dist $plane=xy",
+   "summary": "create a new circular arc to the new point, with a specified distance between the mid-chord and mid-arc",
+   "detail": "use:    create a new circular arc to the new point, with a\n           specified distance between the mid-chord and mid-arc\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        $plane must be xy, yz, or zx\n        if dist>0, sweep is counterclockwise\n        sensitivity computed w.r.t. xend, yend, zend, dist\n        signals that may be thrown/caught:"
+  },
+  "assert": {
+   "signature": "ASSERT arg1 arg2 toler=0 verify=0",
+   "summary": "return error if arg1 and arg2 differ",
+   "detail": "use:    return error if arg1 and arg2 differ\npops:   -\npushes: -\nnotes:  if toler==0, set toler=1e-6\n        if toler<0, set toler=abs(arg1*toler)\n        if (abs(arg1-arg2) > toler) return an error\n        only executed if verify<=MODL->verify\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "attribute": {
+   "signature": "ATTRIBUTE $attrName attrValue",
+   "summary": "sets an Attribute for the Group on top of Stack",
+   "detail": "use:    sets an Attribute for the Group on top of Stack\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        if first char of attrValue is '$', then string Attribute\n        elseif attrValue is a Parameter name, all its elements\n           are stored in Attribute\n        otherwise attrValue is a semicolon-separated list of\n           scalar numbers/expressions\n        does not create a Branch\n        if before first Branch that creates a Body,\n           the Attribute is a string-valued global Attribute\n        if after BLEND, BOX, CHAMFER, CONE, CONNECT, CYLINDER,\n              ELEVATE, EXTRUDE, FILLET, HOLLOW, IMPORT, LOFT,\n              RESTORE, REVOLVE, RULE, SPHERE, SWEEP, TORUS,\n              or UDPRIM\n           the Attribute is added to the Body and its Faces\n        else\n           the Attribute is only added to the Body\n        is applied to selected Nodes, Edges, or Faces if after a\n           SELECT statement"
+  },
+  "bezier": {
+   "signature": "BEZIER x y z",
+   "summary": "add a Bezier control point",
+   "detail": "use:    add a Bezier control point\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        sensitivity computed w.r.t. x, y, z\n        signals that may be thrown/caught:"
+  },
+  "blend": {
+   "signature": "BLEND begList=0 endList=0 reorder=0 oneFace=0 periodic=0 copyAttr=0",
+   "summary": "create a Body by blending through Xsects since Mark",
+   "detail": "use:    create a Body by blending through Xsects since Mark\npops:   Xsect1 ... Mark\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        all Xsects must have the same number of Edges\n        if all Xsects are NodeBodys\n           a WireBody is created\n        elseif all Xsects are WireBodys (or a NodeBody at one end)\n           a SheetBody is created\n        else\n           a SolidBody is created\n        Xsects cannot be non-manifold WireBody\n        if the first Xsect is a point\n            if begList is 0\n                pointed end is created\n            elseif begList contains 8 values\n                begList contains rad1;dx1;dy1;dz1;rad2;dx2;dy2;dz2\n                rounded end is created\n        elseif first Xsect is a WireBody\n            created SheetBody is open at the beginning\n        elseif first Xsect is a SheetBody\n            if begList is 0\n                created Body included SheetBody at its beginning\n            elseif begList contains 2 values and first is -1\n                begList contains -1;aspect\n                rounded end with approximately given aspect ratio\n        if first Xsect is a WireBody or SheetBody\n            if begList contains 3 values\n                begList describes inward tangency at beginning\n        if the last Xsect is a point\n            if endList is 0\n                pointed end is created\n            elseif endList contains 8 values\n                endList contains rad1;dx1;dy1;dz1;rad2;dx2;dy2;dz2\n                rounded end is created\n        elseif last Xsect is a WireBody\n            created SheetBody is open at the end\n        elseif last Xsect is a SheetBody\n            if endList is 0\n                created Body included SheetBody at its end\n            elseif endList contains 2 values and first is -1\n                endList contains -1;aspect\n                rounded end with approximately given aspect ratio\n        if last Xsect is a WireBody or SheetBody\n            if endList contains 3 values\n                endList describes inward tangency at end\n        if begList!=0 and endList!=0, there must be at least\n           three interior Xsects\n        blend is by default C2 at Xsects, except:\n           Xsects repeated once yields C1 continuity\n              if     either Xsects has attribute .C1side=fwd\n                 the slopes at the C1 comes from the next Xsect\n              elseif either Xsects has attribute .C1side=rev\n                 the slopes at the C1 comes from the prior Xsect\n              elseif there is only one Xsect before the repeat\n                 the slopes at the C1 comes from the prior Xsect\n              elseif there is only one Xsect after the repeat\n                 the slopes at the C1 comes from the next Xsect\n              else\n                 the slopes at the C1 comes from the prior Xsect\n             note: the .C1side at the repeated Xsects cannot differ\n           Xsects repeated twice yield C0 continuity\n        if reorder!=0 then Xsects are reordered to minimize Edge\n           lengths in the direction between Xsects\n        first Xsect is unaltered if reorder>0\n        last  Xsect is unaltered if reorder<0\n        if oneFace==1 then do not split at C0 (multiplicity=3)\n        if periodic=1 then connect the first and last Xsects\n        if copyAttr=1 then user Attributes are copied\n           from Xsects to new Edges\n        sensitivity computed w.r.t. begList, endList\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsects are maintained\n        face-order is: (base), (end), feat1:part1,\n           feat1:part2, ... feat2:part1, ...\n        signals that may be thrown/caught:\n           $error_in_bodys_on_stack\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "box": {
+   "signature": "BOX xbase ybase zbase dx dy dz",
+   "summary": "create a box SolidBody or planar SheetBody",
+   "detail": "use:    create a box SolidBody or planar SheetBody\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if one of dx, dy, or dz is zero, a SheetBody is created\n        if two of dx, dy, or dz is zero, a WireBody  is created\n        if dx, dy, dz      are all zero, a NodeBody  is creates\n        sensitivity computed w.r.t. xbase, ybase, zbase, dx, dy, dz\n        computes Face, Edge, and Node sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is: xmin, xmax, ymin, ymax, zmin, zmax\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "catbeg": {
+   "signature": "CATBEG sigCode",
+   "summary": "execute Block of Branches if current signal matches sigCode",
+   "detail": "use:    execute Block of Branches if current signal matches\n           sigCode\npops:   -\npushes: -\nnotes:  sigCode can be an integer or one of:\n           $all\n           $body_not_found\n           $colinear_sketch_points\n           $created_too_many_bodys\n           $did_not_create_body\n           $edge_not_found\n           $error_in_bodys_on_stack\n           $face_not_found\n           $file_not_found\n           $func_arg_out_of_bounds\n           $illegal_argument\n           $ilegal_attribute\n           $illegal_csystem\n           $illegal_pmtr_index\n           $illegal_pmtr_name\n           $illegal_func_name\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $name_not_found\n           $node_not_found\n           $non_coplanar_sketch_points\n           $no_selection\n           $underconstrained\n           $overconstrained\n           $not_converged\n           $self_intersecting\n           $wrong_types_on_stack\n           $assert_failed\n           $udp_error1\n           $udp_error2\n           $udp_error3\n           $udp_error4\n           $udp_error5\n           $udp_error6\n           $udp_error7\n           $udp_error8\n           $udp_error9\n        if sigCode does not match current signal, skip to matching\n           CATEND\n        Block contains all Branches up to matching CATEND\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "catend": {
+   "signature": "CATEND",
+   "summary": "designates the end of a CATBEG Block",
+   "detail": "use:    designates the end of a CATBEG Block\npops:   -\npushes: -\nnotes:  inner-most Block must be a CATBEG Block\n        closes CATBEG Block\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "cfgpmtr": {
+   "signature": "CFGPMTR $pmtrName value",
+   "summary": "define a configuration Parameter",
+   "detail": "use:    define a configuration Parameter\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a .udc file\n        pmtrName must be in form 'name'\n        pmtrName must not start with '@'\n        pmtrName must not refer to an LOCALVAR/OUTPMTR/CONPMTR\n        pmtrName will be marked as CFGPMTR\n        pmtrName is used directly (without evaluation)\n        if value already exists, it is not overwritten\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "chamfer": {
+   "signature": "CHAMFER radius edgeList=0 listStyle=0",
+   "summary": "apply a chamfer to a Body",
+   "detail": "use:    apply a chamfer to a Body\npops:   Body\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if listStyle==0\n           if previous operation is boolean, apply to all new Edges\n           edgeList=0 is the same as edgeList=[0;0]\n           edgeList is a multi-value Parameter or a semicolon-separated\n              list\n           pairs of edgeList entries are processed in order\n           pairs of edgeList entries are interpreted as follows:\n              col1  col2   meaning\n               =0    =0    add all Edges\n               >0    >0    add    Edges between iford=+icol1\n                                            and iford=+icol2\n               <0    <0    remove Edges between iford=-icol1\n                                            and iford=-icol2\n               >0    =0    add    Edges adjacent to iford=+icol1\n               <0    =0    remove Edges adjacent to iford=-icol1\n        else\n           edgeList contains Edge number(s)\n        sensitivity computed w.r.t. radius\n        sets up @-parameters\n        new Faces all receive the Branch's Attributes\n        face-order is based upon order that is returned from EGADS\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_argument\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "cirarc": {
+   "signature": "CIRARC xon yon zon xend yend zend",
+   "summary": "create a new circular arc, using the previous point as well as the two points specified",
+   "detail": "use:    create a new circular arc, using the previous point\n           as well as the two points specified\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        sensitivity computed w.r.t. xon, yon, zon, xend, yend, zend\n        signals that may be thrown/caught:"
+  },
+  "combine": {
+   "signature": "COMBINE toler=0",
+   "summary": "",
+   "detail": "use:    this command was not designed well and has been replaced\nnotes:  the equivalent capability can be obtained by replacing with:\n           JOIN   toler  1\n           ELEVATE"
+  },
+  "cone": {
+   "signature": "CONE xvrtx yvrtx zvrtx xbase ybase zbase radius",
+   "summary": "create a cone Body",
+   "detail": "use:    create a cone Body\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. xvrtx, yvrtx, zvrtz, xbase, ybase,\n           zbase, radius\n        computes Face, Edge, and Node sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is: (empty), base, umin, umax\n           if x-aligned: umin=ymin, umax=ymax\n           if y-aligned: umin=xmax, umax=xmin\n           if z-aligned: umin=ymax, umax=ymin\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "connect": {
+   "signature": "CONNECT faceList1 faceList2 edgeList1=0 edgeList2=0 toler=0",
+   "summary": "connects two Bodys with bridging Faces",
+   "detail": "use:    connects two Bodys with bridging Faces\npops:   Body1 Body2\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        faceList1 and faceList2 must have the same length\n        edgeList1 and edgeList2 must have the same length\n        edgeList1[i] corresponds to edgeList2[i]\n        faceList1[i] corresponds to faceList2[i]\n        if Body1 is a Mark, left and rite Bodys are the same\n        if edgeLists are given\n            Body1 is either WireBody, SheetBody, or SolidBody\n            Body2 is same type as Body1\n            Body  is same type as Body1\n            Face in faceLists are removed\n            bridging Faces are made between edgeList pairs\n            a zero in an edgelist creates a degenerate Face\n        else\n            Body1 and Body2 must both be SolidBodys\n            Faces within each faceList must be contiguous\n            bridging Faces between exposed Edges are created\n        new Faces all receive the Branch's Attributes\n        sets up @-parameters\n        if edgeLists are given\n            face-order is same as edgeList\n        else\n            face-order is arbitrary\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_argument\n           $illegal_value\n           $insufficient_bodys_on_stack"
+  },
+  "conpmtr": {
+   "signature": "CONPMTR $pmtrName values",
+   "summary": "define a constant Parameter",
+   "detail": "use:    define a constant Parameter\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a .udc file\n        pmtrName must be in form 'name'\n        pmtrName must not start with '@'\n        pmtrName must not refer to an LOCALVAR/OUTPMTR/DESPMTR\n        pmtrName will be marked as CONPMTR\n        pmtrName is used directly (without evaluation)\n        pmtrName is available within .csm and .udc files\n        value(s) must be numbers\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "csystem": {
+   "signature": "CSYSTEM $csysName csysList",
+   "summary": "attach a Csystem to Body on top of stack",
+   "detail": "use:    attach a Csystem to Body on top of stack\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        if     csysList contains 9 entries:\n           {x0, y0, z0, dx1, dy1, dz1, dx2, dy2, dz2}\n           origin is at (x0,y0,z0)\n           dirn1  is in (dx1,dy1,dz1) direction\n           dirn2  is part of (dx2,dy2,dz2) that is orthog. to dirn1\n        elseif csysList contains 5 entries and first is positive\n           {+iface, ubar0, vbar0, du2, dv2}\n           origin is at normalized (ubar0,vbar0) in iface\n           dirn1  is normal to Face\n           dirn2  is in (du2,dv2) direction\n        elseif csyList contains 5 entries and first is negative\n           {-iedge, tbar, dx2, dy2, dz2}\n           origin is at normalized (tbar) in iedge\n           dirn1  is tangent to Edge\n           dirn2  is part of (dx2,dy2,dz2) that is orthog. to dirn1\n        elseif csysList contains 7 entries\n           {inode, dx1, dy1, dz1, dx2, dy2, dz2}\n           origin is at Node inode\n           dirn1  is in (dx1,dy1,dz1) direction\n           dirn2  is part of (dx2,dy2,dz2) that is orthog. to dirn1\n        else\n           error\n        semicolon-sep lists can instead refer to\n           multi-valued Parameter\n        dirn3 is formed by (dirn1)-cross-(dirn2)\n        does not create a Branch"
+  },
+  "cylinder": {
+   "signature": "CYLINDER xbeg ybeg zbeg xend yend zend radius",
+   "summary": "create a cylinder Body",
+   "detail": "use:    create a cylinder Body\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. xbeg, ybeg, zbeg, xend, yend,\n           zend, radius\n        computes Face, Edge, and Node sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is: beg, end, umin, umax\n           if x-aligned: umin=ymin, umax=ymax\n           if y-aligned: umin=xmax, umax=xmin\n           if z-aligned: umin=ymax, umax=ymin\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "despmtr": {
+   "signature": "DESPMTR $pmtrName values",
+   "summary": "define a design Parameter",
+   "detail": "use:    define a design Parameter\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a function-type .udc file\n        pmtrName can be in form 'name' or 'name[irow,icol]'\n        pmtrName must not start with '@'\n        pmtrName must not refer to an LOCALVAR/OUTPMTR/CONPMTR\n        pmtrName will be marked as DESPMTR\n        pmtrName is used directly (without evaluation)\n        irow and icol cannot contain a comma or open bracket\n        if irow is a colon (:), then all rows    are input\n        if icol is a colon (:), then all columns are input\n        pmtrName[:,:] is equivalent to pmtrName\n        values cannot refer to any other Parameter\n        if value already exists, it is not overwritten\n        values are defined across rows, then across columns\n        if values has more entries than needed, extra values\n           are lost\n        if values has fewer entries than needed, last value\n           is repeated\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "dimension": {
+   "signature": "DIMENSION $pmtrName nrow ncol=1",
+   "summary": "set up or redimensions an array Parameter",
+   "detail": "use:    set up or redimensions an array Parameter\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        nrow >= 1\n        ncol >= 1\n        pmtrName must not start with '@'\n        if applied to a DESPMTR or CFGPMTR, must be in either\n            .csm file or top-level include-style .udc file\n        a legacy fourth argument (despmtr) is no longer used\n        old values are not overwritten\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "dump": {
+   "signature": "DUMP $filename remove=0 toMark=0 withTess=0 $grpName=. putColors=0",
+   "summary": "write a file that contains the Body",
+   "detail": "use:    write a file that contains the Body\npops:   Body1 (if remove=1)\npushes: -\nnotes:  Solver may not be open\n        if file exists, it is overwritten\n        filename is used directly (without evaluation)\n        if filename starts with '$/', it is prepended with path of\n           the .csm file\n        if remove=1, then Body1 is removed after dumping\n        if toMark=1, all Bodys back to the Mark (or all if no Mark)\n           are combined into a single model\n        if toMark=1, the remove flag is ignored\n        if withTess!=0, add tessellations to .egads file\n        if putColors==1, write _colors as Colors in STP/IGS file\n        for .ugrid files, toMark must be 0\n        valid filetypes are:\n           .brep   .BREP   --> OpenCASCADE output\n           .bstl   .BSTL   --> binary stl  output\n           .egads  .EGADS  --> EGADS       output\n           .egg    .EGG    --> EGG restart output\n           .iges   .IGES   --> IGES        output\n           .igs    .IGS    --> IGES        output\n           .obj            --> WaveFront   output\n           .plot   .PLOT   --> ASCII plot  output\n           .sens   .SENS   --> ASCII sens  output\n           .step   .STEP   --> STEP        output\n           .stl    .STL    --> ASCII stl   output\n           .stp    .STP    --> STEP        output\n           .tess   .TESS   --> ASCII tess  output\n           .ugrid  .UGRID  --> ASCII AFRL3 output\n        if .stp, units written to file are from .lengthUnits Body\n            attribute, or \"millimeters\" by default\n        if .bstl, use _stlColor from Face, Body, or 0 for color\n        if .egads, set _despmtr_* and _outpmtr_ Attributes on Model\n        if .obj, Faces are grouped based upon grpName attribute\n        signals that may be thrown/caught:\n           $file_not_found\n           $insufficient_bodys_on_stack"
+  },
+  "elevate": {
+   "signature": "ELEVATE toler=0",
+   "summary": "elevate Body into next higher type",
+   "detail": "use:    elevate Body into next higher type\npops:   Body1\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        Mark must be set\n        if Body1 is closed SheetBody\n           create a SolidBody from closed Shell\n        elseif Body1 is a planar manifold WireBody that is closed\n           create SheetBody from Loop\n        elseif Body1 is a planar manifold WireBody that is open\n           close Loop and then create SheetBody\n        endif\n        if maxtol>0, then tolerance can be relaxed until successful\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "else": {
+   "signature": "ELSE",
+   "summary": "execute or skip a Block of Branches",
+   "detail": "use:    execute or skip a Block of Branches\npops:   -\npushes: -\nnotes:  inner-most Block must be an Ifthen Block\n        must follow an IFTHEN or ELSEIF statment\n        if preceeding (matching) IFTHEN or ELSEIF evaluated true,\n           then skip Branches up to the matching ENDIF\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "elseif": {
+   "signature": "ELSEIF val1 $op1=ne val2=0 $op2=and val3=0 $op3=eq val4=0",
+   "summary": "execute or skip a sequence of Branches",
+   "detail": "use:    execute or skip a sequence of Branches\npops:   -\npushes: -\nnotes:  inner-most Block must be an Ifthen Block\n        must follow an IFTHEN or ELSEIF statement\n        if preceeding (matching) IFTHEN or ELSEIF evaluated true,\n           then skip Branches up to matching ENDIF\n        op1 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        op2 must be one of: or OR and AND xor XOR\n        op3 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        if expression evaluates false, skip Branches up to next\n           ELSEIF, ELSE, or ENDIF\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "end": {
+   "signature": "END",
+   "summary": "signifies end of .csm or .udc file",
+   "detail": "use:    signifies end of .csm or .udc file\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        Bodys on Stack are returned last-in-first-out\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "endif": {
+   "signature": "ENDIF",
+   "summary": "terminates an Ifthen Block of Branches",
+   "detail": "use:    terminates an Ifthen Block of Branches\npops:   -\npushes: -\nnotes:  inner-most Block must be an Ifthen Block\n        must follow an IFTHEN, ELSEIF, or ELSE\n        closes Ifthen Block\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "evaluate": {
+   "signature": "EVALUATE $type arg1 ...",
+   "summary": "evaluate coordinates of NODE, EDGE, or FACE",
+   "detail": "use:    evaluate coordinates of NODE, EDGE, or FACE\npops:   -\npushes: -\nnotes:  if     arguments are: \"node ibody inode\"\n           ibody is Body number (1:nbody)\n           inode is Node number (1:nnode)\n           return in @edata:\n              x, y, z\n           dots computed for x, y, z\n        elseif arguments are: \"edge ibody iedge t\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           evaluate Edge at given t\n           return in @edata:\n              t (clipped),\n              x,      y,      z,\n              dxdt,   dydt,   dzdt,\n              d2xdt2, d2ydt2, d2zdt2\n           dots computed for x, y, z; others are zero\n        elseif arguments are: \"edge ibody iedge $beg\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           evaluate Edge at beginning of Edge\n           return in @edata:\n              t (clipped),\n              x,      y,      z,\n              dxdt,   dydt,   dzdt,\n              d2xdt2, d2ydt2, d2zdt2\n           dots computed for t, x, y, and z; others are zero\n        elseif arguments are: \"edge ibody iedge $end\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           evaluate Edge at end of Edge\n           return in @edata:\n              t (clipped),\n              x,      y,      z,\n              dxdt,   dydt,   dzdt,\n              d2xdt2, d2ydt2, d2zdt2\n           dots computed for t, x, y, and z; others are zero\n        elseif arguments are: \"edgebbox ibody iedge\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           returns bounding box\n           return in @edata:\n              xmin, ymin, zmin,\n              xmax, ymax, zmax\n           forces finite difference sensitivities\n        elseif arguments are: \"edgerng ibody iedge\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           return in @edata:\n              tmin, tmax\n           dots computed for tmin and tmax\n        elseif arguments are: \"edgeinv ibody iedge x y z\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           inverse evaluate Edge at given (x,y,z)\n           return in @edata:\n              t,\n              xclose,  yclose,  zclose,\n              tbar\n           forces finite difference sensitivities\n        elseif arguments are: \"edgekt ibody iedge\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           return in @edata:\n              knot1, knot2, ...\n           may force finite difference sensitivities\n        elseif arguments are: \"edgecp ibody iedge\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           return in @edata:\n              xcp1 ycp1 zcp1 xcp2 ycp2 ...\n           may force finite difference sensitivities\n        elseif arguments are: \"edgetess ibody iedge\"\n           ibody is Body number (1:nbody)\n           iedge is Edge number (1:nedge)\n           return in @edata:\n              npnt\n        elseif arguments are: \"face ibody iface u v\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           evaluate Face at given (u,v)\n           return in @edata:\n              u (clipped), v (clipped),\n              x,       y,       z,\n              dxdu,    dydu,    dzdu,\n              dxdv,    dydv,    dzdv,\n              d2xdu2,  d2ydu2,  d2zdu2,\n              d2xdudv, d2ydudv, d2zdudv,\n              d2xdv2,  d2ydv2,  d2zdv2,\n              normx,   normy,   normz\n           dots computed for x, y, and z; others are zero\n        elseif arguments are: \"facebbox ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           returns bounding box\n           return in @edata:\n              xmin, ymin, zmin,\n              xmax, ymax, zmax\n           forces finite difference sensitivities\n        elseif arguments are: \"facerng ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           return in @edata:\n              umin, umax, vmin, vmax\n           forces finite difference sensitivities\n        elseif arguments are: \"faceinv ibody iface x y z\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           inverse evaluate Face at given (x,y,z)\n           return in @edata:\n              u,       v,\n              xclose,  yclose,  zclose,\n              ubar,    vbar\n           forces finite difference sensitivities\n        elseif arguments are: \"faceukt ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           return in @edata:\n              uknot1, uknot2, ...\n           may force finite difference sensitivities\n        elseif arguments are: \"facevkt ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           return in @edata:\n              vknot1, vknot2,...\n           may force finite difference sensitivities\n        elseif arguments are: \"facecp ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           return in @edata:\n              xcp1, ycp1, zcp1, xcp2, ycp2, ...\n           may force finite difference sensitivities\n        elseif arguments are: \"facetess ibody iface\"\n           ibody is Body number (1:nbody)\n           iface is Face number (1:nface)\n           return in @edata:\n              npnt, ntri\n        elseif arguments are: \"dist +ibody1 +ibody2\"\n           ibody1 and ibody2 are Body numbers (1:nbody)\n           if ibody1 is a SolidBody\n              dist>0 is minimum distance between neighboring Bodys\n              dist<0 is maximum intrusion of ibody2 into ibody1\n                     (and is computed approximately)\n           else\n              dist>0 is minimum distance between neighboring Bodys\n           return in @edata:\n              dist (between),\n              A1, B1, C1, x1, y1, z1,\n              A2, B2, C2, x2, y2, z2\n              (where A,B,C can be: +iface, u, v\n                               or: -iedge, t, 0\n                               or: 0, +inode, 0)\n           forces finite difference sensitivities\n        elseif arguments are: \"dist -ibody1 +ibody2\"\n           ibody1 and ibody2 are Body numbers (1:nbody)\n           ibody1 must be SolidBody\n           ibody2 can be NodeBody, WireBody, SheetBody, or SolidBody\n           dist>0 is minimum distance of ibody2 to enclosing ibody1\n           dist<0 is maximum protrusion of ibody2 out of ibody1\n                  (and is computed approximately)\n           return in @edata:\n              dist (inside),\n              A1, B1, C1, x1, y1, z1,\n              A2, B2, C2, x2, y2, z2\n              (where A,B,C can be: +iface, u, v\n                               or: -iedge, t, 0\n                               or: 0, +inode, 0)\n           forces finite difference sensitivities\n        elseif arguments are: \"close ibody1 itype1 ient1 ibody2 itype2 ient2\"\n           ibody1 and ibody2 are Body numbers (1:nbody)\n           itype1 and itype2 are\n              0 for a Node, 1 for an Edge, or 2 for a Face\n           ient1 and ient2 are Node, Edge, or Face numbers\n           return in @edata:\n              dist,\n              u1, v1, x1, y1, z1,\n              u2, v2, x2, y2, z2\n              (where u=v=0 for a Node and v=0 for an Edge)\n        cannot be followed by ATTRIBUTE or CSYSTEM\n        signals that may be thrown/caught:\n           $body_not_found\n           $edge_not_found\n           $face_not_found\n           $node_not_found"
+  },
+  "extract": {
+   "signature": "EXTRACT entList",
+   "summary": "extract Face(s) or Edge(s) from a Body",
+   "detail": "use:    extract Face(s) or Edge(s) from a Body\npops:   Body1\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        all members of entList must have the same sign\n        Body1 must be a SolidBody or a SheetBody\n        if     entList entries are all positive\n           create SheetBody from entList Face(s) of Body1\n        elseif entList entries are all negative\n           create WireBody from -entList Edge(0) of Body1\n        elseif Body1=SolidBody and entList=0\n           create SheetBody from outer Shell of Body1\n        elseif Body1=SheetBody and entList=0\n           create WireBody from outer Loop of Body1\n        endif\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack\n           $did_not_create_body\n           $illegal_value\n           $edge_not_found\n           $face_not_found"
+  },
+  "extrude": {
+   "signature": "EXTRUDE dx dy dz",
+   "summary": "create a Body by extruding an Xsect",
+   "detail": "use:    create a Body by extruding an Xsect\npops:   Xsect\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if Xsect is a SheetBody, then a SolidBody is created\n        if Xsect is a WireBody, then a SheetBody is created\n        if Xsect is a NodeBody, then a WireBody is created\n        sensitivity computed w.r.t. dx, dy, dz\n        computes Face sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsect Face are placed on both beg and end Faces\n        Attributes on Xsect Edges that do not start with\n           . or _ are placed on the associated Faces\n        Attributes on Xsect Edges are not placed on Edges\n        face-order is: (base), (end), feat1, ...\n        signals that may be thrown/caught:\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "fillet": {
+   "signature": "FILLET radius edgeList=0 listStyle=0",
+   "summary": "apply a fillet to a Body",
+   "detail": "use:    apply a fillet to a Body\npops:   Body\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if listStyle==0\n           if previous operation is boolean, apply to all new Edges\n           edgeList=0 is the same as edgeList=[0;0]\n           edgeList is a multi-value Parameter or a semicolon-separated\n              list\n           pairs of edgeList entries are processed in order\n           pairs of edgeList entries are interpreted as follows:\n              col1  col2   meaning\n               =0    =0    add all Edges\n               >0    >0    add    Edges between iford=+icol1\n                                            and iford=+icol2\n               <0    <0    remove Edges between iford=-icol1\n                                            and iford=-icol2\n               >0    =0    add    Edges adjacent to iford=+icol1\n               <0    =0    remove Edges adjacent to iford=-icol1\n        else\n           edgeList contains Edge number(s)\n        sensitivity computed w.r.t. radius\n        sets up @-parameters\n        new Faces all receive the Branch's Attributes\n        face-order is based upon order that is returned from EGADS\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_argument\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "getattr": {
+   "signature": "GETATTR $pmtrName attrID global=0",
+   "summary": "store an Attribute value(s) in a LOCALVAR",
+   "detail": "use:    store an Attribute value(s) in a LOCALVAR\npops:   -\npushes: -\nnotes:  pmtrName must not contain subscripts\n        pmtrName must not start with '@'\n        pmtrName must not refer to an DESPMTR/CONPMTR Parameter\n        pmtrName will be marked as LOCALVAR (or OUTPMTR)\n        the type of pmtrName is changed to match the result\n        if global==0, then\n           applies to Attributes on the selected Body\n        else\n           applies to global Attributes\n        if attrID is $_nattr_ then number of Attributes\n           will be retrieved into a scalar or indexed entry\n        if attrID is an integer (i), then the name of the\n           i'th (bias-1) Attribute will be retreived into a\n           string Parameter\n        Attributes are retrieved from last Body or from a Body,\n           Face, or Edge if it follows a SELECT statement\n        signals that may be thrown/caught:\n           $illegal_pmtr_index, $illegal_attribute"
+  },
+  "group": {
+   "signature": "GROUP nbody=0",
+   "summary": "create a Group of Bodys since Mark for subsequent transformations",
+   "detail": "use:    create a Group of Bodys since Mark for subsequent\n           transformations\npops:   Body1 ... Mark  -or-  Body1 ...\npushes: Body1 ...\nnotes:  Sketch may not be open\n        Solver may not be open\n        if nbody>0,   then nbody Bodys on stack are in Group\n        if nbody<0,   then Bodys are ungrouped\n        if no Mark on stack, all Bodys on stack are in Group\n        the Mark is removed from the stack\n        Attributes are set on all Bodys in Group\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "hollow": {
+   "signature": "HOLLOW thick=0 entList=0 listStyle=0",
+   "summary": "hollow out a SolidBody or SheetBody",
+   "detail": "use:    hollow out a SolidBody or SheetBody\npops:   Body\npushes: Body\nnotes:  results can be unpredictable due to OpenCASCADE issues\n        Sketch may not be open\n        Solver may not be open\n        if SolidBody (radius is ignored)\n           if thick=0 and entList==0         (case A)\n               convert to SheetBody\n           if thick=0 and entList!=0         (case B)\n              convert to SheetBody without Faces in entList (if connected)\n           if thick>0 and entList==0         (case C)\n              larger offset Body is created\n           if thick<0 and entList==0         (case D)\n              smaller offset Body is created\n           if thick>0 and entList!=0         (case E)\n              hollow (removing entList) with new Faces inside  original Body\n           if thick<0 and entList!=0         (case F)\n              hollow (removing entList) with new Faces outside original Body\n        if a SheetBody with only one Face\n           if thick=0 and entList==0         (case G)\n              convert to WireBody (if connected)\n           if thick=0 and entList!=0         (case H)\n              convert to WireBody without Edges in entList (if connected)\n           if thick>0 and entList==0         (case I)\n              hollow with new Edges inside  original Body\n           if thick<0 and entList==0         (case J)\n              hollow with new Edges outside original Body\n           if thick>0 and entList!=0         (case K)\n              hollow (removing entList) with new Edges inside  original Body\n           if thick<0 and entList!=0         (case L)\n              hollow (removing entList) with new Edges outside original Body\n        if a SheetBody with multiple Faces\n           if thick=0 and entList!=0         (case M)\n              remove Faces in entList (if connected)\n           if thick>0 and entList==0         (case N)\n              hollow all Faces with new Edges inside original Faces\n           if thick>0 and entList!=0         (case P)\n              hollow Faces in entList with new Edges inside original Faces\n        entList is multi-valued Parameter, or a semicolon-separated list\n        if listStyle==0 and a SolidBody\n           pairs of entList entries are processed in order\n              the first  entry in a pair indicates the Body when\n                 Face was generated (see first number in _body Attribute)\n              the second entry in a pair indicates the face-order (see\n                 second number in _body Attribute)\n        otherwise\n           entries in entList are Edge or Face numbers\n        sensitivity computed w.r.t. thick\n        sets up @-parameters\n        new Faces all receive the Branch's Attributes\n        face-order is based upon order that is returned from EGADS\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_argument\n           $did_not_create_body\n           $insufficient_bodys_on_stack"
+  },
+  "ifthen": {
+   "signature": "IFTHEN val1 $op1=ne val2=0 $op2=and val3=0 $op3=eq val4=0",
+   "summary": "execute or skip a Block of Branches",
+   "detail": "use:    execute or skip a Block of Branches\npops:   -\npushes: -\nnotes:  works in combination with ELSEIF, ELSE, and ENDIF statements\n        op1 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        op2 must be one of: or OR and AND xor XOR\n        op3 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        if expression evaluates false, skip Block of Branches up\n           to next (matching) ELSEIF, ELSE, or ENDIF are skipped\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "import": {
+   "signature": "IMPORT $filename bodynumber=1 getcolors=0",
+   "summary": "import from filename",
+   "detail": "use:    import from filename\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        filename is used directly (without evaluation)\n        if filename starts with '$$/', use path relative to .csm file\n        if bodynumber=-1, then all Bodys are returned in one Group\n        if getcolors==1, read Colors in STP/IGS files as _color\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is based upon order in file\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $did_not_create_body\n           udp-specific code"
+  },
+  "interface": {
+   "signature": "INTERFACE $argName $argType default=0",
+   "summary": "defines an argument for a .udc file",
+   "detail": "use:    defines an argument for a .udc file\npops:   -\npushes: -\nnotes:  only allowed in a .udc file\n        must be placed before any executable statement\n        argType must be \"in\", \"out\", \"dim\", or \"all\"\n        argType=\"dim\" is obsolete, use DIMENSION instead\n        if argType==\"all\", a new scope is not created (and\n                           $argName is ignored)\n        a string variable can be passed into UDC if default\n           is a string\n        a string varaible can be passed out of UDC\n        cannot be followed by ATTRIBUTE or CSYSTEM\n        signals that may be thrown/caught:\n           $pmtr_is_conpmtr"
+  },
+  "intersect": {
+   "signature": "INTERSECT $order=none index=1 maxtol=0",
+   "summary": "perform Boolean intersection (Body2 & Body1)",
+   "detail": "use:    perform Boolean intersection (Body2 & Body1)\npops:   Body1 Body2\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if     Body1=SolidBody and Body2=SolidBody\n           create SolidBody that is common part of Body1 and Body2\n           if index=-1, then all Bodys are returned\n        elseif Body1=SolidBody and Body2=SheetBody\n           create SheetBody that is the part of Body2 that is\n              inside Body1\n           if index=-1, then all Bodys are returned\n        elseif Body1=SolidBody and Body2=WireBody\n           create WireBody that is the part of Body2 that is\n              inside Body1\n           if index=-1, then all Bodys are returned\n        elseif Body1=SheetBody and Body2=SolidBody\n           create SheetBody that is the part of Body1 that is\n              inside Body2\n           if index=-1, then all Bodys are returned\n        elseif Body1=SheetBody and Body2=SheetBody and Bodys are\n              co-planar\n           create SheetBody that is common part of Body1 and Body2\n           CURRENTLY NOT IMPLEMENTED\n        elseif Body1=SheetBody and Body2=SheetBody and Bodys are not\n              co-planar\n           create WireBody at the intersection of Body1 and Body2\n           CURRENTLY NOT IMPLEMENTED\n        elseif Body1=SheetBody and Body2=WireBody\n           create WireBody that is the part of Body2 that is\n              inside Body1\n           CURRENTLY NOT IMPLEMENTED\n        elseif Body1=WireBody and Body2=SolidBody\n           create WireBody that is the part of Body1 that is\n              inside Body2\n           if index=-1, then all Bodys are returned\n        elseif Body1=WireBody and Body2=SheetBody\n           create WireBody that is the part of Body1 that is\n              inside Body2\n           CURRENTLY NOT IMPLEMENTED\n        endif\n        if intersection does not produce at least index Bodys, an\n           error is returned\n        order may be one of:\n           none    same order as returned from geometry engine\n           xmin    minimum xmin   is first\n           xmax    maximum xmax   is first\n           ymin    minimum ymin   is first\n           ymax    maximum ymax   is first\n           zmin    minimum zmin   is first\n           zmax    maximum zmax   is first\n           amin    minimum area   is first\n           amax    maximum area   is first\n           vmin    minimum volume is first\n           vmax    maximum volume is first\n        order is used directly (without evaluation)\n        if maxtol>0, then tolerance can be relaxed until successful\n        if maxtol<0, then use -maxtol as only tolerance to use\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "join": {
+   "signature": "JOIN toler=0 toMark=0",
+   "summary": "join two Bodys at a common Edge or Face",
+   "detail": "use:    join two Bodys at a common Edge or Face\npops:   Body1 Body2\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if toMark!=0 use all Bodys since Mark\n        if Body1=SolidBody and Body2=SolidBody\n           create SolidBody formed by joining Body1 and Body2 at\n              common Faces\n        elseif Body1=SheetBody and Body2=SheetBody\n           create SheetBody formed by joining Body1 and Body2 at\n              common Edges\n        elseif Body1=WireBody and Body2=WireBody\n           create (possibly non-manifold) WireBody by joining\n              Body1 and Body2 at common Nodes\n        endif\n        if toler<0, skip bounding box check for Faces when\n                    JOINing SolidBodys (and use abs(toler))\n        change in v1.19: if common Edges are not found, return\n                         $edge_not_found\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $created_too_many_bodys\n           $did_not_create_body\n           $edge_not_found\n           $face_not_found\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "lbound": {
+   "signature": "LBOUND $pmtrName bounds",
+   "summary": "defines a lower bound for a DESPMTR or CFGPMTR",
+   "detail": "use:    defines a lower bound for a DESPMTR or CFGPMTR\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a function-type .udc file\n        if value of Parameter is smaller than bounds, a warning is\n           generated\n        pmtrName must have been defined previously by DESPMTR\n           statement\n        pmtrName can be in form 'name' or 'name[irow,icol]'\n        pmtrName must not start with '@'\n        pmtrName is used directly (without evaluation)\n        irow and icol cannot contain a comma or open bracket\n        if irow is a colon (:), then all rows    are input\n        if icol is a colon (:), then all columns are input\n        pmtrName[:,:] is equivalent to pmtrName\n        bounds cannot refer to any other Parameter\n        bounds are defined across rows, then across columns\n        if bounds has more entries than needed, extra bounds\n           are lost\n        if bounds has fewer entries than needed, last bound\n           is repeated\n        any previous bounds are overwritten\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "linseg": {
+   "signature": "LINSEG x y z",
+   "summary": "create a new line segment, connecting the previous and specified points",
+   "detail": "use:    create a new line segment, connecting the previous\n           and specified points\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        sensitivity computed w.r.t. x, y, z\n        signals that may be thrown/caught:"
+  },
+  "loft": {
+   "signature": "LOFT smooth",
+   "summary": "create a Body by lofting through Xsects since Mark",
+   "detail": "use:    create a Body by lofting through Xsects since Mark\npops:   Xsect1 ... Mark\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        all Xsects must have the same number of Segments\n        if Xsect is a SheetBody, then a SolidBody is created\n        if Xsect is a WireBody, then a SheetBody is created\n        Xsects cannot be non-manifold WireBody\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsects are not maintained\n        face-order is: (base), (end), feat1, ...\n        if NINT(smooth)=1, then sections are smoothed\n        the first and/or last Xsect can be a point\n\n        LOFT (through OpenCASCADE) is not very robust\n        use BLEND or RULE if possible\n        sets up @-parameters\n        causes finite difference sensitivities\n        MAY BE DEPRECATED (use RULE or BLEND)\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "macbeg": {
+   "signature": "MACBEG imacro",
+   "summary": "marks the start of a macro",
+   "detail": "use:    marks the start of a macro\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        imacro must be between 1 and 100\n        cannot overwrite a previous macro\n        cannot be followed by ATTRIBUTE or CSYSTEM\n        MAY BE DEPRECATED (use UDPRIM)"
+  },
+  "macend": {
+   "signature": "MACEND",
+   "summary": "ends a macro",
+   "detail": "use:    ends a macro\npops:   -\npushes: -\nnotes:  cannot be followed by ATTRIBUTE or CSYSTEM\n        MAY BE DEPRECATED (use UDPRIM)"
+  },
+  "mark": {
+   "signature": "MARK",
+   "summary": "used to identify groups such as in RULE, BLEND, or GROUP",
+   "detail": "use:    used to identify groups such as in RULE, BLEND, or GROUP\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "message": {
+   "signature": "MESSAGE $text $schar=_ $fileName=. $openType=a",
+   "summary": "generate a message to be displayed",
+   "detail": "use:    generate a message to be displayed\npops:   -\npushes: -\nnotes:  schar must contain a single character\n        any character in text that matches schar will\n           be converted to a space\n        if fileName is not . the text is written to fileName\n        openType should be n (new file) or a (append)\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "mirror": {
+   "signature": "MIRROR nx ny nz dist=0",
+   "summary": "mirrors Group on top of Stack",
+   "detail": "use:    mirrors Group on top of Stack\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        normal of the mirror plane is given by nx,ny,nz\n        mirror plane is dist from origin\n        sensitivity computed w.r.t. nx, ny, nz, dist\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "name": {
+   "signature": "NAME $branchName",
+   "summary": "names the entry on top of Stack",
+   "detail": "use:    names the entry on top of Stack\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        does not create a Branch"
+  },
+  "optbeg": {
+   "signature": "OPTBEG $objvar $varList lbounds ubounds",
+   "summary": "starts an Optimizer Block",
+   "detail": "use:    starts an Optimizer Block\npops:   -\npushes: -\nnotes:  Solver must not be open\n        Optimizer must not be open\n        opens an Optimizer Block\n        objval is the LOCALVAR to be minimized\n        varList is a list of semicolon-separated LOCALVARs\n        varList must end with a semicolon\n        lbounds is a vector of lower bounds\n        ubounds is a vector of upper bounds\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "optend": {
+   "signature": "OPTEND toler=1e-6 maxit=1000",
+   "summary": "designates the end of an Optimizer Block",
+   "detail": "use:    designates the end of an Optimizer Block\npops:   -\npushes: -\nnotes:  Optimizer must be open\n        OPTLBND and OPTUBND must have been called\n        OPTEND minimizes value defined by objvar (in OPTBEG)\n        optimization stops when result is known to\n           within toler\n        optimization stops when maxit iterations reached\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "outpmtr": {
+   "signature": "OUTPMTR $pmtrName",
+   "summary": "define an OUTPMTR",
+   "detail": "use:    define an OUTPMTR\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a .udc file\n        pmtrName must be in form 'name'\n        pmtrName must not start with '@'\n        pmtrName will be marked as OUTPMTR\n        pmtrName is used directly (without evaluation)\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "patbeg": {
+   "signature": "PATBEG $pmtrName ncopy",
+   "summary": "execute a Block of Branches ncopy times",
+   "detail": "use:    execute a Block of Branches ncopy times\npops:   -\npushes: -\nnotes:  Solver may not be open\n        Block contains all Branches up to matching PATEND\n        pmtrName must not be an array name or contain subscripts\n        pmtrName must not start with '@'\n        pmtrName must not refer to an DESPMTR/CONPMTR Parameter\n        pmtrName takes values from 1 to ncopy (see below)\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "patbreak": {
+   "signature": "PATBREAK val1=1 $op1=gt val2=0 $op2=and val3=0 $op3=eq val4=0",
+   "summary": "break out of inner-most Patbeg Block",
+   "detail": "use:    break out of inner-most Patbeg Block\npops:   -\npushes: -\nnotes:  works in combination with ELSEIF, ELSE, and ENDIF statements\n        op1 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        op2 must be one of: or OR and AND xor XOR\n        op3 must be one of: lt LT le LE eq EQ ge GE gt GT ne NE\n        if expression evaluates false, skip to Branch after\n            matching PATEND\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "patend": {
+   "signature": "PATEND",
+   "summary": "designates the end of a Patbeg Block",
+   "detail": "use:    designates the end of a Patbeg Block\npops:   -\npushes: -\nnotes:  Solver may not be open\n        inner-most Block must be a Patbeg Block\n        closes Patbeg Block\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "point": {
+   "signature": "POINT xloc yloc zloc",
+   "summary": "create a single point Body",
+   "detail": "use:    create a single point Body\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. xloc, yloc, zloc\n        computes Node sensitivity analytically\n        sets up @-parameters"
+  },
+  "prefix": {
+   "signature": "PREFIX $prefix=.",
+   "summary": "sets the prefix for names that begin with colon",
+   "detail": "use:    sets the prefix for names that begin with colon\npops:   -\npushes: -\nnotes:  if $prefix is . then the prefix is unset\n        if $prefix is A then A:name and :name are equivalent\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "project": {
+   "signature": "PROJECT x y z dx dy dz useEdges=0",
+   "summary": "find the first projection from given point in given direction",
+   "detail": "use:    find the first projection from given point in given\n           direction\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        if useEdges!=1\n            look for intersections with Faces and overwrite @iface\n        else\n            look for intersections with Edges and overwrite @iedge\n        endif\n        over-writes the following @-parameters: @xcg, @ycg, and @zcg\n        cannot be followed by ATTRIBUTE or CSYSTEM\n        signals that may be thrown/caught:\n           $face_not_found\n           $insufficient_bodys_on_stack"
+  },
+  "recall": {
+   "signature": "RECALL imacro",
+   "summary": "recalls copy of macro from a storage location imacro",
+   "detail": "use:    recalls copy of macro from a storage location imacro\npops:   -\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        storage location imacro must have been previously filled by\n           a MACBEG statement\n        MAY BE DEPRECATED (use UDPRIM)"
+  },
+  "reorder": {
+   "signature": "REORDER ishift iflip=0 reverse=0",
+   "summary": "change the order of Edges in a Body",
+   "detail": "use:    change the order of Edges in a Body\npops:   Body1\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        it is generally better to use reorder argument in\n           RULE and BLEND than this command\n        Body1 must be either WireBody or SheetBody Body\n        Body1 must contain 1 Loop\n        if the Loop is open, ishift must be 0\n        if iflip=1 the Face normal direction is flipped\n        if reverse=1 the sense of the Edges are flipped\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "restore": {
+   "signature": "RESTORE $name index=0",
+   "summary": "restores Body(s) that was/were previously stored",
+   "detail": "use:    restores Body(s) that was/were previously stored\npops:   -\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        $name is used directly (without evaluation)\n        if $name is . (dot), then duplicate Body on stack\n        if $name is .. then duplicate Bodys to Mark (incl Mark)\n        if $name is ... then duplicate whole stack\n        if index<0, get all Bodys that match $name\n        sets up @-parameters\n        error results if nothing has been stored in name\n        the Faces all receive the Branch's Attributes\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack\n           $name_not_found"
+  },
+  "revolve": {
+   "signature": "REVOLVE xorig yorig zorig dxaxis dyaxis dzaxis angDeg",
+   "summary": "create a Body by revolving an Xsect around an axis",
+   "detail": "use:    create a Body by revolving an Xsect around an axis\npops:   Xsect\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if Xsect is a SheetBody, then a SolidBody is created\n        if Xsect is a WireBody, then a SheetBody is created\n        sensitivity computed w.r.t. xorig, yorig, zorig, dxaxis,\n           dyaxis, dzaxis, andDeg\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsect Face are placed on both beg and end Faces\n        Attributes on Xsect Edges that do not start with\n           . or _ are placed on the associated Faces\n        Attributes on Xsect Edges are not placed on Edges\n        face-order is: (base), (end), feat1, ...\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "rotatex": {
+   "signature": "ROTATEX angDeg yaxis=0 zaxis=0",
+   "summary": "rotates Group on top of Stack around an axis that passes through (0, yaxis, zaxis) and is parallel to the x-axis",
+   "detail": "use:    rotates Group on top of Stack around an axis that\n        passes through (0, yaxis, zaxis) and is parallel\n        to the x-axis\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. angDeg, yaxis, zaxis\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "rotatey": {
+   "signature": "ROTATEY angDeg zaxis=0 xaxis=0",
+   "summary": "rotates Group on top of Stack around an axis that passes through (xaxis, 0, zaxis) and is parallel to the y-axis",
+   "detail": "use:    rotates Group on top of Stack around an axis that\n        passes through (xaxis, 0, zaxis) and is parallel\n        to the y-axis\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. angDeg, zaxis, xaxis\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "rotatez": {
+   "signature": "ROTATEZ angDeg xaxis=0 yaxis=0",
+   "summary": "rotates Group on top of Stack around an axis that passes through (xaxis, yaxis, 0) and is parallel to the z-axis",
+   "detail": "use:    rotates Group on top of Stack around an axis that\n        passes through (xaxis, yaxis, 0) and is parallel\n        to the z-axis\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. angDeg, xaxis, yaxis\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "rule": {
+   "signature": "RULE reorder=0 periodic=0 copyAttr=0",
+   "summary": "create a Body by creating ruled surfaces thru Xsects since Mark",
+   "detail": "use:    create a Body by creating ruled surfaces thru Xsects\n           since Mark\npops:   Xsect1 ... Mark\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if reorder!=0 then Xsects are reordered to minimize Edge\n           lengths\n        first Xsect is unaltered if reorder>0\n        last  Xsect is unaltered if reorder<0\n        if no Nodes in the Xsects have Attribute .multiNode,\n            all Xsects must have the same number of Edges\n        if a Node in a Xsect has Attribute .multiNode, the\n            integer value of the Attribute tells the multiplicity-1\n        if the first Node has Attribute .multiNode, then a second\n            integer value tells which replicate (bias-0) should be\n            considered the beginning of the Xsect\n        Xsects cannot be non-manifold WireBody\n        if all Xsects are NodeBodys\n           a WireBody is created\n        elseif all Xsects are WireBodys (or a NodeBody at one end)\n           a SheetBody is created\n        else\n           a SolidBody is created\n        the first and/or last Xsect can be a NodeBody\n        if periodic=1 then connect the first and last Xsects\n        if copyAttr=1 then user Attributes are copied\n           from Xsects to new Edges\n        computes Face sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsects are maintained\n        face-order is: (base), (end), feat1:part1,\n           feat1:part2, ... feat2:part1, ...\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $error_in_bodys_on_stack\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "scale": {
+   "signature": "SCALE fact xcent=0 ycent=0 zcent=0",
+   "summary": "scales Group on top of Stack around given point",
+   "detail": "use:    scales Group on top of Stack around given point\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        (xcent,ycent,zcent are not yet implemented)\n        sensitivity computed w.r.t. fact\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "select": {
+   "signature": "SELECT $type arg1 ...",
+   "summary": "selects entity for which @-parameters are evaluated",
+   "detail": "use:    selects entity for which @-parameters are evaluated\npops:   -\npushes: -\nnotes:  if     arguments are: \"body\"\n           sets @seltype to -1\n           sets @selbody to @nbody\n           sets @sellist to -1\n        elseif arguments are: \"body ibody\"\n           sets @seltype to -1\n           sets @selbody to ibody\n           sets @sellist to -1\n        elseif arguments are: \"body -n\"\n           sets @seltype to -1\n           sets @selbody to the nth from the top of the stack\n           sets @sellist to -1\n        elseif arguments are: \"body attrName1    attrValue1\n                                    attrName2=$* attrValue2=$*\n                                    attrName3=$* attrValue3=$*\"\n           sets @seltype to -1\n           uses @selbody to Body that match all Attributes\n           sets @sellist to -1\n        elseif arguments are: \"face\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist to all Faces\n        elseif arguments are: \"face iface\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist to iface\n        elseif arguments are: \"face ibody1 iford1 iseq=1\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist with Face in @selbody that matches ibody1/iford1\n           (note that 0 can be used as a wildcard in any numeric field)\n           (note that if any fields are 0, the default iseq=0)\n        elseif arguments are: \"face xmin xmax ymin ymax zmin zmax\"\n           sets @seltype to 2\n           uses @selbody\n           if xmin=xmax and ymin=ymax and zmin=zmax\n              sets @sellist to Face whose center is closest to xmin,ymin,zmin\n           elseif *max>=*min\n              sets @sellist to Faces whose bboxs are completely in or on given * range\n           else\n              sets @sellist to Faces whose bboxs are partially in or on given * range\n        elseif arguments are: \"face -1 ibody1\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist to Faces that are in common with a Face in ibody1\n        elseif arguments are: \"face -2 ibody1\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist to Faces that are within SolidBody ibody1\n        elseif arguments are: \"face attrName1    attrValue1\n                                    attrName2=$* attrValue2=$*\n                                    attrName3=$* attrValue3=$*\"\n           sets @seltype to 2\n           uses @selbody\n           sets @sellist to Faces in @selbody that match all Attributes\n        elseif arguments are: \"edge\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to all Edges\n        elseif arguments are: \"edge iedge\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to iedge\n        elseif arguments are: \"edge ibody1 iford1 ibody2 iford2 iseq=1\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edge in @selbody that adjoins Faces\n              ibody1/iford1 and ibody2/iford2\n           (note that 0 can be used as a wildcard in any numeric field)\n           (note that if any fields are 0, the default iseq=0)\n        elseif arguments are: \"edge -1 ibody1\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edges that are in common with an Edge in ibody1\n        elseif arguments are: \"edge -2 ibody1\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edges that are within SolidBody ibody1\n        elseif arguments are: \"edge xmin xmax ymin ymax zmin zmax\"\n           sets @seltype to 1\n           uses @selbody\n           if xmin=xmax and ymin=ymax and zmin=zmax\n              sets @sellist to Edge whose center is closest to xmin,ymin,zmin\n           elseif *max>=*min\n              sets @sellist to Edges whose bboxs are completely in or on given * range\n           else\n              sets @sellist to Edges whose bboxs are partially in or on given * range\n        elseif arguments are: \"edge attrName1    attrValue1\n                                    attrName2=$* attrValue2=$*\n                                    attrName3=$* attrValue3=$*\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edges in @selbody that match all Attributes\n        elseif arguments are: \"edge x y z\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edge whose center is closest to (x,y,z)\n        elseif arguments are: \"loop iface iloop\"\n           sets @seltype to 1\n           uses @selbody\n           sets @sellist to Edges in order in the Loop\n        elseif arguments are: \"node\"\n           sets @seltype to 0\n           uses @selbody\n           sets @sellist to all Nodes\n        elseif arguments are: \"node inode\"\n           sets @seltype to 0\n           uses @selbody\n           sets @sellist to inode\n        elseif arguments are: \"node -1 ibody1\"\n           sets @seltype to 0\n           uses @selbody\n           sets @sellist to Nodes that are in common with a Node in ibody1\n        elseif arguments are: \"node -2 ibody1\"\n           sets @seltype to 0\n           uses @selbody\n           sets @sellist to Nodes that are within SolidBody ibody1\n        elseif arguments are: \"node x y z\"\n           sets @seltype to 0\n           uses @selbodt\n           sets @sellist to Node closest to (x,y,z)\n        elseif arguments are: \"node xmin xmax ymin ymax zmin zmax\"\n           sets @seltype to 0\n           uses @selbody\n           if xmin=xmax and ymin=ymax and zmin=zmax\n              sets @sellist to Node that is closest to xmin,ymin,zmin\n           else\n              sets @sellist to Nodes that are in given range\n        elseif arguments are: \"node attrName1    attrValue1\n                                    attrName2=$* attrValue2=$*\n                                    attrName3=$* attrValue3=$*\"\n           sets @seltype to 0\n           uses @selbody\n           sets sellist to Nodes in @selbody that match all Attributes\n        elseif arguments are: \"add attrName1    attrValue1\n                                   attrName2=$* attrValue2=$*\n                                   attrName3=$* attrValue3=$*\"\n           uses @seltype\n           uses @selbody\n           appends to @selList the Nodes/Edges/Faces that match all Attributes\n        elseif arguments are: \"add ibody1 iford1 iseq=1\" and @seltype is 2\n           uses @selbody\n           appends to @sellist the Face in @selbody that matches ibody1/iford1\n           (a 0 matches ibody1=0 amd/or iford1=0)\n        elseif arguments are: \"add ibody1 iford1 ibody2 iford2 iseq=1\" and @seltype is 1\n           uses @selbody\n           appends to @sellist the Edge in @selbody that adjoins Faces\n           (a 0 matches ibody1=0, iford1=0, ibody2=0, and/or iford2=0)\n        elseif arguments are: \"add iface\" and @seltype is 2\n           uses @selbody\n           appends to @sellist Face iface in @selbody\n           (wildcarding is not allowed)\n        elseif arguments are: \"add iedge\" and @seltype is 1\n           uses @selbody\n           appends to @sellist Edge iedge in @selbody\n           (wildcarding is not allowed)\n        elseif arguments are: \"add inode\" and @seltype is 0\n           uses @selbody\n           appends to @sellist Node inode in @selbody\n           (wildcarding is not allowed)\n        elseif arguments are: \"sub attrName1    attrValue1\n                                   attrName2=$* attrValue2=$*\n                                   attrName3=$* attrValue3=$*\"\n           uses @seltype\n           uses @selbody\n           removes from @sellist the Nodes/Edges/Faces that match all Attributes\n        elseif arguments are: \"sub ibody1 iford1 iseq=1\" and @seltype is 2\n           uses @selbody\n           removes from @sellist the Face in @selbody that matches ibody1/iford1\n           (a 0 matches ibody1=0 amd/or iford1=0)\n        elseif arguments are: \"sub ibody1 iford1 ibody2 iford2 iseq=1\" and @seltype is 1\n           uses @selbody\n           removes from @sellist the Edge in @selbody that adjoins Faces\n           (a 0 matches ibody1=0, iford1=0, ibody2=0, and/or iford2=0)\n        elseif arguments are: \"sub ient\" and ient is in @sellist\n           removes from @sellist ient\n           (wildcarding is not allowed)\n        elseif arguments are: \"not\" and @seltype==2\n           make @sellist contain all Faces not in previous @sellist\n        elseif arguments are: \"not\" and @seltype==1\n           make @sellist contain all Edges not in previous @sellist\n        elseif arguments are: \"not\" and @seltype==0\n           make @sellist contain all Nodes not in previous @sellist\n        elseif arguments are: \"flip\"\n           the order of entities in @sellist are flipped\n        elseif arguments are: \"sort $key\"\n           sorts @sellist based upon $key which can be: $xmin, $ymin, $zmin,\n              $xmax, $ymax, $zmax, $xcg, $ycg, $zcg, $area, or $length\n\n        Face specifications are stored in _faceID Attribute\n        Edge specifications are stored in _edgeID Attribute\n//                Node specifications are stored in _nodeID Attribute\n        iseq selects from amongst multiple Faces/Edges/Nodes that\n           match the ibody/iford specifications\n        attrNames and attrValues can be wild-carded with $*\n        avoid using forms \"SELECT face iface\" and \"SELECT edge iedge\"\n           since iface and iedge are not guaranteed to be the same during\n           rebuilds or on different OpenCASCADE versions or computers\n        sets up @-parameters\n        cannot be followed by CSYSTEM\n        signals that may be thrown/caught:\n           $body_not_found\n           $edge_not_found\n           $face_not_found\n           $node_not_found"
+  },
+  "set": {
+   "signature": "SET $pmtrName exprs",
+   "summary": "define or update a (redefinable) local or output variable",
+   "detail": "use:    define or update a (redefinable) local or output variable\npops:   -\npushes: -\nnotes:  Solver may not be open\n        pmtrName can be in form 'name', 'name[irow]', or 'name[irow,icol]'\n        pmtrName must not start with '@'\n        pmtrName must not refer to an DESPMTR/CONPMTR Parameter\n        pmtrName will be marked as LOCALVAR (or OUTPMTR)\n        irow and icol cannot contain a comma or open bracket\n        if exprs has multiple values (separated by ;), then\n           any subscripts in pmtrName are ignored\n        if exprs starts with $ (or evaluates to a string), then any\n           subscripts in pmtrName are ignored and a string value is defined\n        if exprs is the name of a multi-valued parameter, it is\n            treated as if its values were listed as a semi-colon-\n            separated list\n        if pmtrName is in the form 'name' or 'name[0]' or 'name[0,0]'\n           if exprs is longer than Parameter size, extra exprs are lost\n           if exprs is shorter than Parameter size, last expr is repeated\n        if pmtrName is in the form 'name[irow]' or 'name[irow,0]', then\n           the irow'th element is defined (where elements are counted\n           across rows)\n        if pmtrName is in the form 'name[irow,icol]' and irow is between\n           1 and nrow and icol is between 1 and ncol, then the\n           [irow,icol]th element is set\n        if no Bodys have been created yet\n           associated ATTRIBUTEs are global Attributes\n        otherwise\n           cannot be followed by ATTRIBUTE\n        cannot be folowed by CSYSTEM"
+  },
+  "skbeg": {
+   "signature": "SKBEG x y z relative=0",
+   "summary": "start a new Sketch with the given point",
+   "detail": "use:    start a new Sketch with the given point\npops:   -\npushes: -\nnotes:  opens Sketch\n        Solver may not be open\n        if relative=1, then all values in sketch are relative to x,y,z\n        sensitivity computed w.r.t. x, y, z\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "skcon": {
+   "signature": "SKCON $type index1 index2=-1 $value=0",
+   "summary": "creates a Sketch constraint",
+   "detail": "use:    creates a Sketch constraint\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        may only follow SKVAR or another SKCON statement\n        $type\n           X  ::x[index1]=value\n           Y  ::y[index1]=value\n           Z  ::z[index1]=value\n           P  segments adjacent to point index1 are perpendicular\n           T  segments adjacent to point index1 are tangent\n           A  segments adjacent to point index1 have\n                                                 angle=$value (deg)\n           W  width:  ::x[index2]-::x[index1]=value  if plane==xy\n                      ::y[index2]-::y[index1]=value  if plane==yz\n                      ::z[index2]-::z[index1]=value  if plane==zx\n           D  depth:  ::y[index2]-::y[index1]=value  if plane==xy\n                      ::z[index2]-::z[index1]=value  if plane==zx\n                      ::x[index2]-::x[index1]=value  if plane==zx\n           H  segment from index1 and index2 is horizontal\n           V  segment from index1 and index2 is vertical\n           I  segment from index1 and index2 has\n                                           inclination=$value (deg)\n           L  segment from index1 and index2 has length=$value\n           R  cirarc  from index1 and index2 has radius=$value\n           S  cirarc  from index1 and index2 has sweep=$value (deg)\n        index=1 refers to point in SKBEG statement\n        $value can include the following variables\n           ::x[i]  X-coordinate of point i\n           ::y[i]  Y-coordinate of point i\n           ::z[i]  Z-coordinate of point i\n           ::d[i]  dip associated with segment starting at point i\n        $value can include the following shorthands\n           ::L[i]  length      of segment starting at point i\n           ::I[i]  inclination of segment starting at point i  (degrees)\n           ::R[i]  radius of arc          starting at point i\n           ::S[i]  sweep  of rc           starting at point i  (degrees)\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "skend": {
+   "signature": "SKEND wireonly=0",
+   "summary": "completes a Sketch",
+   "detail": "use:    completes a Sketch\npops:   -\npushes: Sketch\nnotes:  Sketch must be open\n        Solver may not be open\n        if Sketch contains SKVAR/SKCON, then Sketch variables are\n           updated first\n        if wireonly=0, all LINSEGs and CIRARCs must be x-, y-, or\n           z-co-planar\n        if Sketch is     closed and wireonly=0,\n           then a SheetBody is created\n        if Sketch is     closed and wireonly=1,\n           then a WireBody  is created\n        if Sketch is not closed,\n           then a WireBody  is created\n        if SKEND immediately follows SKBEG, then a NODE is created\n           (which can be used at either end of a LOFT or BLEND)\n        closes Sketch\n        new Face receives the Branch's Attributes\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $underconstrained\n           $overconstrained\n           $not_converged\n           $colinear_sketch_points\n           $non_coplnar_sketch_points\n           $self_intersecting"
+  },
+  "skvar": {
+   "signature": "SKVAR $type valList",
+   "summary": "create multi-valued Sketch variables and their initial values",
+   "detail": "use:    create multi-valued Sketch variables and their initial\n           values\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        may only follow SKBEG statement\n        $type\n           xy valList contains ::x[1]; ::y[1]; ::d[1]; ::x[2]; ...\n           yz valList contains ::y[1]; ::z[1]; ::d[1]; ::y[2]; ...\n           zx valList contains ::z[1]; ::x[1]; ::d[1]; ::z[2]; ...\n        valList is a semicolon-separated list\n        valList must end with a semicolon\n        the number of entries in valList is taken from number of\n           semicolons\n        the number of entries in valList must be evenly divisible by 3\n        enter :d[i] as zero for LINSEGs\n        values of ::x[1], ::y[1], and ::z[1] are overwritten by\n           values in SKBEG\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "solbeg": {
+   "signature": "SOLBEG $varList",
+   "summary": "starts a Solver Block",
+   "detail": "use:    starts a Solver Block\npops:   -\npushes: -\nnotes:  Solver must not be open\n        opens the Solver\n        varList is a list of semicolon-separated LOCALVARs\n        varList must end with a semicolon\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "solcon": {
+   "signature": "SOLCON $expr",
+   "summary": "constraint used to set Solver parameters",
+   "detail": "use:    constraint used to set Solver parameters\npops:   -\npushes: -\nnotes:  Sketch must not be open\n        Solver must be open\n        SOLEND will drive expr to zero\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "solend": {
+   "signature": "SOLEND",
+   "summary": "designates the end of a Solver Block",
+   "detail": "use:    designates the end of a Solver Block\npops:   -\npushes: -\nnotes:  Sketch must not be open\n        inner-most Block must be a Solver Block\n        adjust parameters to drive constraints to zero\n        closes Solver Block\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "sphere": {
+   "signature": "SPHERE xcent ycent zcent radius",
+   "summary": "create a sphere Body",
+   "detail": "use:    create a sphere Body\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. xcent, ycent, zcent, radius\n        computes Face, Edge, and Node sensitivities analytically\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is: ymin, ymax\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "spline": {
+   "signature": "SPLINE x y z",
+   "summary": "add a point to a spline",
+   "detail": "use:    add a point to a spline\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        sensitivity computed w.r.t. x, y, z\n        signals that may be thrown/caught:"
+  },
+  "sslope": {
+   "signature": "SSLOPE dx dy dz",
+   "summary": "define the slope at the beginning or end of a SPLINE",
+   "detail": "use:    define the slope at the beginning or end of a SPLINE\npops:   -\npushes: -\nnotes:  Sketch must be open\n        Solver may not be open\n        for defining slope at beginning:\n            must not follow a SPLINE statement\n            must    precede a SPLINE statement\n        for definiing slope at end:\n            must      follow a SPLINE statement\n            must not precede a SPLINE statement\n        if dx=dy=dz=0 and splne is closed\n            generate periodic spline\n        else\n            dx, dy, and dz must not all be zero\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "store": {
+   "signature": "STORE $name index=0 keep=0",
+   "summary": "stores Group on top of Stack",
+   "detail": "use:    stores Group on top of Stack\npops:   any\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        $name is used directly (without evaluation)\n        if index<0, use first available index\n        previous Group in name/index is overwritten\n        if $name=.   then Body is popped off stack\n                          but not actually stored\n        if $name=..  then pop Bodys off stack back\n                          to the Mark\n        if $name=... then the stack is cleared\n        if keep==1, the Group is not popped off stack\n        cannot be followed by ATTRIBUTE or CSYSTEM\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "subtract": {
+   "signature": "SUBTRACT $order=none index=1 maxtol=0 scribeAll=0",
+   "summary": "perform Boolean subtraction (Body1 - Body2)",
+   "detail": "use:    perform Boolean subtraction (Body1 - Body2)\npops:   Body1 Body2\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if     Body1=SolidBody and Body2=SolidBody\n           create SolidBody that is the part of Body1 that is\n              outside Body2\n           if index=-1, then all Bodys are returned\n        elseif Body1=SolidBody and Body2=SheetBody\n           create SolidBody that is Body1 scribed with Edges at\n              intersection with Body2\n           if scribeAll=0, then new Edges are only created at\n                           new intersections (not at locations\n                           where an Edge is coincident with a Face)\n           if scribeAll=1, then Edges in scribing Body are\n                           imprinted on scribed Body too\n           if scribeAll=2, acts as if scribeAll=0, but falls-back\n                           to scribeAll=1 if the original scribing failed\n        elseif Body1=SheetBody and Body2=SolidBody\n           create SheetBody that is part of Body1 that is\n              outside Body2\n           if index=-1, then all Bodys are returned\n        elseif Body1=SheetBody and Body2=SheetBody (see special rule below)\n           create SheetBody that is Body1 scribed with Edges at\n               intersection with Body2\n           if scribeAll=0, then new Edges are only created at\n                           new intersections (not at locations\n                           where an Edge is coincident with a Face)\n           if scribeAll=1, then Edges in scribing Body are\n                           imprinted on scribed Body too\n           if scribeAll=2, acts as if scribeAll=0, but falls-back\n                           to scribeAll=1 if the original scribing failed\n        elseif Body1=WireBody and Body2=SolidBody\n           create WireBody that is part of Body1 that is outside Body2\n           CURRENTLY NOT IMPLEMENTED\n        elseif Body1=WireBody and Body2=SheetBody\n           create WireBody that is Body1 scribed with Nodes at\n              intersection with Body2\n           CURRENTLY NOT IMPLEMENTED\n        elseif Body2=NodeBody\n           split Edges in Body1 at Body2\n        endif\n        special rule for SUBTRACTing two SheetBodys:\n           if     Body1 and Body2 both contain one Face\n           and if Body1 and Body2 are co-planar\n           and if Body2 has only one Loop\n           then a new SheetBody is created that is Body1 with an\n               extra hole as prescribed by the Loop of Body2\n           NOTE that the Loop from Body2 can now intersect one\n               or more of the Loops in Body1\n        if subtraction does not produce at least index Bodys,\n           an error is returned\n        order may be one of:\n           none    same order as returned from geometry engine\n           xmin    minimum xmin   is first\n           xmax    maximum xmax   is first\n           ymin    minimum ymin   is first\n           ymax    maximum ymax   is first\n           zmin    minimum zmin   is first\n           zmax    maximum zmax   is first\n           amin    minimum area   is first\n           amax    maximum area   is first\n           vmin    minimum volume is first\n           vmax    maximum volume is first\n        if maxtol>0, then tolerance can be relaxed until successful\n        if maxtol<0, then use -maxtol as only tolerance to use\n        sets up @-parameters\n        order is used directly (without evaluation)\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "sweep": {
+   "signature": "SWEEP",
+   "summary": "create a Body by sweeping an Xsect along an Xsect",
+   "detail": "use:    create a Body by sweeping an Xsect along an Xsect\npops:   Xsect1 Xsect2\npushes: Body\nnotes:  results can be unpredictable due to OpenCASCADE issues\n        Sketch may not be open\n        Solver may not be open\n        Xsect1 must be either a SheetBody or non-manifold WireBody\n        Xsect2 must be a WireBody\n        if Xsect2 is not slope-continuous, result may not be\n           as expected\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        Attributes on Xsect are maintained\n        face-order is: (base), (end), feat1a, feat1b, ...\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  },
+  "throw": {
+   "signature": "THROW sigCode",
+   "summary": "set current signal to sigCode",
+   "detail": "use:    set current signal to sigCode\npops:   -\npushes: -\nnotes:  skip statements until a matching CATBEG Branch is found\n        sigCode>0 are usually user-generated signals\n        sigCode<0 are usually system-generated signals\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "torus": {
+   "signature": "TORUS xcent ycent zcent dxaxis dyaxis dzaxis majorRad minorRad",
+   "summary": "create a torus Body",
+   "detail": "use:    create a torus Body\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. xcent, ycent, zcent, dxaxis,\n           dyaxis, dzaxis, majorRad, minorRad\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is: xmin/ymin, xmin/ymax, xmax/ymin, xmax/ymax\n        causes finite difference sensitivities\n        signals that may be thrown/caught:\n           $illegal_value"
+  },
+  "translate": {
+   "signature": "TRANSLATE dx dy dz",
+   "summary": "translates Group on top of Stack",
+   "detail": "use:    translates Group on top of Stack\npops:   any\npushes: any\nnotes:  Sketch may not be open\n        Solver may not be open\n        sensitivity computed w.r.t. dx, dy, dz\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $insufficient_bodys_on_stack"
+  },
+  "ubound": {
+   "signature": "UBOUND $pmtrName bounds",
+   "summary": "defines an upper bound for a DESPMTR or CFGPMTR",
+   "detail": "use:    defines an upper bound for a DESPMTR or CFGPMTR\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        statement may not be used in a function-type .udc file\n        if value of Parameter is larger than bounds, a warning is\n           generated\n        pmtrName must have been defined previously by DESPMTR\n           statement\n        pmtrName can be in form 'name' or 'name[irow,icol]'\n        pmtrName must not start with '@'\n        pmtrName is used directly (without evaluation)\n        irow and icol cannot contain a comma or open bracket\n        if irow is a colon (:), then all rows    are input\n        if icol is a colon (:), then all columns are input\n        pmtrName[:,:] is equivalent to pmtrName\n        bounds cannot refer to any other Parameter\n        bounds are defined across rows, then across columns\n        if bounds has more entries than needed, extra bounds\n           are lost\n        if bounds has fewer entries than needed, last bound\n           is repeated\n        any previous bounds are overwritten\n        does not create a Branch\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "udparg": {
+   "signature": "UDPARG $primtype $argName1 argValue1 $argName2 argValue2 ...",
+   "summary": "pre-set arguments for next UDPRIM statement",
+   "detail": "$argName3 argValue3 $argName4 argValue4\nuse:    pre-set arguments for next UDPRIM statement\npops:   -\npushes: -\nnotes:  Sketch may not be open\n        Solver may not be open\n        there can be no statements except other UDPARGs before the\n           next matching UDPRIM\n        primtype determines the type of primitive\n        primtype must match primtype of next UDPRIM statement\n        primtype is used directly (without evaluation)\n        arguments are specified in name/value pairs and are\n            not positional\n        argName#  is used directly (without evaluation)\n        argValue# is used directly if it starts with '$', otherwise it\n           is evaluated\n        if argValue starts with '$$/', use path relative to .csm file\n        arguments for following UDPRIM statement are evaluated\n           in the order they are encountered (UDPARG first)\n        sensitivity computed w.r.t. argValue1, argValue2, argValue3,\n           argValue4\n        cannot be followed by ATTRIBUTE or CSYSTEM"
+  },
+  "udprim": {
+   "signature": "UDPRIM $primtype $argName1 argValue1 $argName2 argValue2 ...",
+   "summary": "create a Body by executing a UDP, UDC, or UDF",
+   "detail": "$argName3 argValue3 $argName4 argValue4\nuse:    create a Body by executing a UDP, UDC, or UDF\npops:   -\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        primtype  determines the type of primitive and the number of\n           argName/argValue pairs\n        if primtype begins with a letter (a-z or A-Z)\n           then a compiled udp whose name is primtype.so is used\n           *  name -> path($root)/lib/name.so\n        if primtype starts with /\n           then a .udc file in the current directory will be used\n           *  /path/name -> path($pwd)/path/name.udc\n        if primtype starts with //\n           then a .udc file from the file system root will be used\n           *  //path/name -> /path/name.udc\n        if primtype starts with /~/\n           then a .udc file relative to $HOME will be used\n           *  /~/path/name -> $HOME/path/name.udc\n        if primtype starts with $/\n           then a .udc file in the parent directory will be used\n           *  $/path/name -> path($csm)/path/name.udc\n        if primtype starts with $$/\n           then a .udc file in $ESP_ROOT/udc will be used\n           *  $$/name -> path($root)/udc/name.udc\n        if primtype starts with $$$/\n           then a .udc file in $ESP_UDC_PATH will be used\n           *  $$$/path/name -> $ESP_UDC_PATH/path/name.udc\n        primtype  is used directly (without evaluation)\n        path may be omitted\n        arguments are specified in name/value pairs and are\n            not positional\n        argName#  is used directly (without evaluation)\n        argValue# is used directly if it starts with '$', otherwise it\n           is evaluated\n        if argValue# is <<, use data to matching >> as inline file\n        if argValue# starts with '$$/', use path relative to .csm file\n        extra arguments can be set with UDPARG statement\n        when called to execute a .udc file:\n           the level is incremented\n           LOCALVARs are created for all INTERFACE stmts\n              for \"in\"  the value is set to its default\n              for \"out\" the value is set to its default\n              for \"dim\" an array is created (of size=value) with\n                 value=dot=0\n           the associated UDPARG and UDPRIM statements are processed\n              in order\n              if argName matches a Parameter created by an INTERFACE\n                 statement\n                 if argValueX matches the name of a Parameter at\n                    level-1\n                    the values are copied into the new Parameter\n                 else\n                    argValueX is evaluated and stored in the new\n                       Parameter\n              else\n                 an error is returned\n           the statements in the .udc are executed until an END\n              statement\n              a SET statement either creates a new Parameter or\n                 overwrites a value\n           during the execution of the END statement\n              for values associated with an INTERFACE \"out\" statement\n                 the value is copied to the appropriate @@-parameter\n                    (at level-1)\n              all Parameters at the current level are destroyed\n              the level is decremented\n        sensitivity computed w.r.t. argValue1, argValue2, argValue3,\n           argValue4\n        computes Face and Edge sensitivities analytically (if supplied\n           by the udp)\n        sets up @-parameters\n        the Faces all receive the Branch's Attributes\n        face-order is based upon order returned from UDPRIM\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $insufficient_bodys_on_stack\n           udp-specific code\n        see udp documentation for full information"
+  },
+  "union": {
+   "signature": "UNION toMark=0 trimList=0 maxtol=0",
+   "summary": "perform Boolean union",
+   "detail": "use:    perform Boolean union\npops:   Body1 Body2  -or-  Body1 ... Mark\npushes: Body\nnotes:  Sketch may not be open\n        Solver may not be open\n        if     toMark>0\n           create up to toMark SolidBodys that are combinations of\n              SolidBodys since Mark\n        elseif Body1=SolidBody and Body2=SolidBody\n           if trimList=0\n              create SolidBody that us combination of Body1 and Body2\n           else\n              create SolidBody that is trimmed combination of Body1\n                 and Body2\n              trimList contains x;y;z;dx;dy;dz where\n                 (x,y,z) is inside the Body to be trimmed\n                 (dx,dy,dz) is step toward the trimming Body\n           endif\n        elseif Body1=SheetBody and Body2=SheetBody\n           create SheetBody that is the combination of Bodys with\n              possible new Edges\n        endif\n        if maxtol>0, then tolerance can be relaxed until successful\n        if maxtol<0, then use -maxtol as only tolerance to use\n        sets up @-parameters\n        signals that may be thrown/caught:\n           $did_not_create_body\n           $illegal_value\n           $insufficient_bodys_on_stack\n           $wrong_types_on_stack"
+  }
+ },
+ "prims": {
+  "bezier": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "debug",
+     "doc": "=0 for no debug, =1 for debug   [default 0]"
+    }
+   ],
+   "detail": "UDPRIM bezier\n       input arguments (specified as name/value pairs):\n           $filename  name of bezier file\n           debug      =0 for no debug, =1 for debug   [default 0]\n       output arguments:\n           imax       number of points in i direction\n           jmax       number of points in j direction\n       usage:\n           read imax, jmax\n           for (j=0; j < jmax; j++)\n               for (i=0; i < imax; i++)\n                   read x(i,j), y(i,j), z(i,j)\n               endfor\n           endfor\n\n           if (jmax==1)\n               generate WireBody\n           elseif (surface is open)\n               generate SheetBody\n           else\n               generate SolidBody\n           endif\n       notes:\n           vsp files can be converted to this format by vsp2csm"
+  },
+  "biconvex": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "thick",
+     "doc": "maximum thickness           [default 0]"
+    }
+   ],
+   "detail": "UDPRIM $$/biconvex\n       input arguments (specified as name/value pairs):\n           thick      maximum thickness           [default 0]\n       output arguments:\n       usage:\n           generate unit chord biconvex airfoil\n           thick must be positive\n           airfoil is generated counterclockwise from TE\n       notes:"
+  },
+  "box": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "dx",
+     "doc": "width in x-direction   [default 0]"
+    },
+    {
+     "name": "dy",
+     "doc": "width in y-direction   [default 0]"
+    },
+    {
+     "name": "dz",
+     "doc": "width in z-direction   [default 0]"
+    },
+    {
+     "name": "rad",
+     "doc": "corner radius          [default 0]"
+    }
+   ],
+   "detail": "UDPRIM box\n       input arguments (specified as name/value pairs):\n           dx         width in x-direction   [default 0]\n           dy         width in y-direction   [default 0]\n           dz         width in z-direction   [default 0]\n           rad        corner radius          [default 0]\n       output arguments:\n           area       overall surface area\n           volume     enclosed volume\n       usage:\n           if     (dx>0 && dy>0 && dz>0)\n               if (2*rad>dx && 2*rad>dy && 2*rad>dz)\n                   ERROR\n               elseif (rad>0)\n                   generate SolidBody with rounded edges\n               else\n                   generate SolidBody\n               endif\n           elseif (dx==0 && dy>0 && dz>0)\n               if (2*rad>dy && 2*rad>dz)\n                   generate SheetBody in yz-plane with rounded corners\n               else\n                   generate SheetBody iy yz-plane\n               endif\n           elseif (dx>0 && dy==0 && dz>0)\n               if (2*rad>dx && 2*rad>dz)\n                   generate SheetBody in xz-plane with rounded corners\n               else\n                   generate SheetBody iy xz-plane\n               endif\n           elseif (dx>0 && dy>0 && dz==0)\n               if (2*rad>dx && 2*rad>dy)\n                   generate SheetBody in xy-plane with rounded corners\n               else\n                   generate SheetBody in xy-plane\n               endif\n           elseif (dx==0 && dy==0 && dz>0)\n               generate WireBody along z-axis\n           elseif (dx>0 && dy==0 && dz==0)\n               generate WireBody along x-axis\n           elseif (dx==0 && dy>0 && dz==0)\n               generate WireBody along y-axis\n           else\n               ERROR\n           endif\n       notes:\n           all Bodys are centered at origin"
+  },
+  "bspline": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "bitflag",
+     "doc": "sum of:"
+    },
+    {
+     "name": "udegree",
+     "doc": "degree in U direction    [default 3]"
+    },
+    {
+     "name": "vdegree",
+     "doc": "degree in V direction    [default 3]"
+    }
+   ],
+   "detail": "UDPRIM bspline\n       input arguments (specified as name/value pairs):\n          bitflag     sum of:\n                        2 if rational\n                        4 if U-periodic\n                        8 if V-periodic (only if vknots are given)\n          uknots[]    vector of knots in U direction\n          vknots[]    vector of knots in V direction\n          cps[]       vector of control points\n          weights[]   vector of weights (only if rational)\n          udegree     degree in U direction    [default 3]\n          vdegree     degree in V direction    [default 3]\n          $filename   alternative inputs via file (see EGADS for format)\n       output arguments:\n       usage:\n          if vknots is given\n             generates a FaceBody with the given Bspline surface\n          else\n             generates a WireBody with the given Bspline curve"
+  },
+  "catmull": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "nsubdiv",
+     "doc": "number of subdivisions  [default 1]"
+    },
+    {
+     "name": "progress",
+     "doc": "level of output prints  [default 0]"
+    }
+   ],
+   "detail": "UDPRIM catmull Body\n       input arguments (specified as name/value pairs):\n          nsubdiv     number of subdivisions  [default 1]\n          progress    level of output prints  [default 0]\n       output arguments:\n          area        surface area\n          volume      volume\n       usage:\n          performs Catmull-Clark subdivisions on Body on top of stack\n        notes:\n          if a Face has a limitFace attribute\n             the motion of points are limited in X, Y, and/or Z"
+  },
+  "compare": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "matching tolerance      [default 1e-6]"
+    }
+   ],
+   "detail": "UDPRIM compare Body\n       input arguments (specified as name/value pairs):\n          $tessfile   .tess file with points to match\n          $histfile   optional output file containing a histogram\n          $plotfile   optional output file containing points that\n          toler       matching tolerance      [default 1e-6]\n       output arguments:\n       usage:\n          finds the distance of the points in tessfile from the body\n          if histfile is given, a histogram file is generated\n          if plotfile is given, a poltfile of points that exceed\n             toler is produced"
+  },
+  "createBEM": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "space",
+     "doc": "nominal spacing         [default 0]"
+    },
+    {
+     "name": "imin",
+     "doc": "minimum points on Edge  [default 3]"
+    },
+    {
+     "name": "imax",
+     "doc": "maximum points on Edge  [default 5]"
+    },
+    {
+     "name": "nocrod",
+     "doc": "=1 to not produce crods [default 0]"
+    }
+   ],
+   "detail": "UDPRIM createBEM Body\n       input arguments (specified as name/value pairs):\n          $filename   name of output file\n          space       nominal spacing         [default 0]\n          imin        minimum points on Edge  [default 3]\n          imax        maximum points on Edge  [default 5]\n          nocrod      =1 to not produce crods [default 0]\n       output arguments:\n       usage:\n          creates a NASTRAN-style BEM file from Body on stack\n             CQUAD4 created for all quadrilaterals\n             CTRIA3 created for all triangles\n             CROD   created for all Edges (if nocrod=0)\n       note:\n          a Face can be skipped if it has an attribute\n             ignoreFace=true\n          an Edge can be skipped if it has an attribute\n             ignoreEdge=true and it is not used by an\n             active Face\n          a Node can be skipped if it has an attribute\n             ignoreNode=true and it is not used by an\n             active Face or Edge"
+  },
+  "createPoly": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM createPoly Body1 Body2\n       input arguments (specified as name/value pairs):\n           $filename  name of output file\n           hole[]     coordinates of \"hole\"   [default 0;0;0]\n       output arguments:\n       usage:\n           writes a AFLR .poly file between the two Bodys\n           pushes the inner Body back onto the stack"
+  },
+  "csm": {
+   "kind": "udp",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM csm\n       input arguments (specified as name/value pairs):\n           $filename  name of .csm file\n           $pmtrname  semi-colon-separated list of Design\n                         Parameters in filename\n           pmtrvalue[] multi-value list of Design Parameter\n                         values\n       output arguments:\n           volume     volume of Body created\n       usage:\n           runs filename in a sub-process and returns\n              last Body on the stack"
+  },
+  "deform": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "sewing tolerance        [default    0]"
+    }
+   ],
+   "detail": "UDPRIM deform Body\n       input arguments (specified as name/value pairs):\n          iface[]    array of Face indices   [default    0]\n          iu[]       array of u-indices      [default    0]\n          iv[]       array of v-indices      [default    0]\n          dist[]     array of norm distances [default    0]\n          toler      sewing tolerance        [default    0]\n       output arguments:\n       usage:\n          deforms Faces on a Body\n          Edges can be deformed if both Faces are deformed\n          Nodes can be deformed if all  Faces are deformed"
+  },
+  "droop": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "xle",
+     "doc": "percent x at LE         [default -100]"
+    },
+    {
+     "name": "thetale",
+     "doc": "LE droop angle (deg)    [default    0]"
+    },
+    {
+     "name": "powle",
+     "doc": "power of LE droop       [default    1]"
+    },
+    {
+     "name": "xte",
+     "doc": "percent x at TE         [default  100]"
+    },
+    {
+     "name": "thetate",
+     "doc": "TE droop angle (deg)    [default    0]"
+    },
+    {
+     "name": "powte",
+     "doc": "power of TE droop       [default    1]"
+    }
+   ],
+   "detail": "UDPRIM droop Body\n       input arguments (specified as name/value pairs):\n          xle        percent x at LE         [default -100]\n          thetale    LE droop angle (deg)    [default    0]\n          powle      power of LE droop       [default    1]\n          xte        percent x at TE         [default  100]\n          thetate    TE droop angle (deg)    [default    0]\n          powte      power of TE droop       [default    1]\n       output arguments:\n       usage:\n           droops airfoil on stack forward of xle and rearward of xte"
+  },
+  "dumpPmtrs": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM dumpPmtrs Body\n       input arguments (specified as name/value pairs):\n          $filename  name of file to write\n       output arguments:\n       usage:\n           writes file contains all current Parameters"
+  },
+  "editAttr": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "overwrite",
+     "doc": "overwrite flag          [default 0]"
+    },
+    {
+     "name": "verbose",
+     "doc": "=1 to watch progress, -1 for silent"
+    },
+    {
+     "name": "nocache",
+     "doc": "=1 to use old algorithm [default 0]"
+    }
+   ],
+   "detail": "UDPRIM editAttr Body\n       input arguments (specified as name/value pairs):\n          $attrname   name of Attribute to edit\n          $input      string containing D B N E F characters\n          $output     string containing   B N E F characters\n          overwrite   overwrite flag          [default 0]\n                      0 do not overwrite\n                      1        overwrite\n                      2 use smaller value (or first alphabetical)\n                      3 use larger  value (or last  alphabetical)\n                      4 use sum                (or concatenation)\n          $filename   alternative file-based specification\n                          (see wingAttrTest for an example)\n          verbose     =1 to watch progress, -1 for silent\n          nocache     =1 to use old algorithm [default 0]\n       output arguments:\n          nchange     number of changes made\n       usage:\n          pops Body from stack\n          if filename is not set\n             attrname can use * as wildcard for zero or more chars\n             attrname can use + as wildcard for one  or more chars\n             attrname can use ? as wildcard for exactly one  char\n             input and output must be same length or single character\n             loop through each character in input and output\n                 if (input[i]=D)\n                    delete attribute from output[i]\n                 elseif (input[i]=B)\n                    propagate Body attribute to output[i]\n                 elseif (input[i]=N)\n                    propagate Node attribute to output[i]\n                 elseif (input[i]=E)\n                    propagate Edge attribute to output[i]\n                 elseif (input[i]=F)\n                    propagate Face attribute to output[i]\n          else\n             file contains the following directives:\n                FACE          (equivalent to \"FACE HAS *=*\")\n                EDGE          (equivalent to \"EDGE HAS *=*\")\n                NODE          (equivalent to \"NODE HAS *=*\")\n                FACE    selector attrName1=attrValue1 ...\n                EDGE    selector attrName1=attrValue1 ...\n                NODE    selector attrName1=attrValue1 ...\n                AND     selector attrName1=attrValue1 ...\n                ANDNOT  selector attrName1=attrValue1 ...\n                SET              attrName1=attrValue1 ...\n                ADD              attrName1=attrValue1 ...\n                PATBEG  $ivar  count\n                PATEND\n                END\n             where selector is one of:\n                HAS\n                ADJ2FACE\n                ADJ2EDGE\n                ADJ2NODE\n             wildcards in attrName and attrValue include:\n                * as wildcard for zero or more chars\n                + as wildcard for one  or more chars\n                ? as wildcard for exactly one  char\n             all keywords can be UPPERCASE or lowercase                                  \n          pushes Attributed Body onto stack\n       note:\n          Attributes on Nodes and/or Edges may get lost during\n             subsequent regeneration"
+  },
+  "ellipse": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "rx",
+     "doc": "radius in x-direction   [default 0]"
+    },
+    {
+     "name": "ry",
+     "doc": "radius in y-direction   [default 0]"
+    },
+    {
+     "name": "rz",
+     "doc": "radius in z-direction   [default 0]"
+    },
+    {
+     "name": "nedge",
+     "doc": "number of Edges         [default 2]"
+    },
+    {
+     "name": "thbeg",
+     "doc": "theta for first Node    [default 0]"
+    },
+    {
+     "name": "theta",
+     "doc": "optional array of thetas[default 0]"
+    }
+   ],
+   "detail": "UDPRIM ellipse\n       input arguments (specified as name/value pairs):\n           rx         radius in x-direction   [default 0]\n           ry         radius in y-direction   [default 0]\n           rz         radius in z-direction   [default 0]\n           nedge      number of Edges         [default 2]\n           thbeg      theta for first Node    [default 0]\n           theta      optional array of thetas[default 0]\n           theta[]    array of thetas\n       output arguments:\n       usage:\n           if     (rx==0 && ry>0 && rz>0)\n               generate an elliptical SheetBody in yz-plane\n           elseif (rx>0 && ry==0 && rz>0)\n               generate an elliptical SheetBody in xz-plane\n           elseif (rx>0 && ry>0 && rz==0)\n               generate an elliptical SheetBody in xy-plane\n          else\n               ERROR\n          endif\n       note:\n           all Bodys are centered at origin"
+  },
+  "eqn2body": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "fitting tolerance       [default 1e-5]"
+    },
+    {
+     "name": "npnt",
+     "doc": "number of points in fit [default 101]"
+    }
+   ],
+   "detail": "UDPRIM eqn2body\n       input arguments (specified as name/value pairs):\n           $xeqn      string containing function of u and v\n           $yeqn      string containing function of u and v\n           $zeqn      string containing function of u and v\n           urange[2]  range of u\n           vrange[2]  range of v (or blank to create WireBody)\n           toler      fitting tolerance       [default 1e-5]\n           npnt       number of points in fit [default 101]\n           $rebuild   list of parameters that trigger rebuild\n       output arguments:\n       usage:\n           if vrange is specified\n              generates a SheetBody by evaluating (xeqn,yeqn,zeqn)\n              for urange[1]<=u<=urange[2]\n              and vrange[1]<=v<=vrange[2]\n           else\n              generates a WireBody by evaluating (xeqn,yeqn,zeqn)\n              for urange[1]<=u<=urange[2]\n           if any parameter in rebuild changes, Body is not recycled"
+  },
+  "fitcurve": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "ncp",
+     "doc": "number of control points    [default 0]"
+    },
+    {
+     "name": "ordered",
+     "doc": "=0 means points not ordered [default 1]"
+    },
+    {
+     "name": "periodic",
+     "doc": "=1 means periodicity at ends[default 0]"
+    }
+   ],
+   "detail": "UDPRIM fitcurve\n       input arguments (specified as name/value pairs):\n           $filename  name of file\n           ncp        number of control points    [default 0]\n           ordered    =0 means points not ordered [default 1]\n           periodic   =1 means periodicity at ends[default 0]\n           split[]    point indices (bias-1) to\n                      split into multiple Edges   [default 0]\n           xform[]    3*4 transformation matrix   [default 0]\n       output arguments:\n           npnt       number of point in file\n           rms        rms of distances from points to curve\n       usage:\n           read points (X, Y, Z) from filename (one point per line)\n           repeated points designate Node locations (which\n              separate Edges)\n           the Bspline is defined to be C2-continuous everywhere\n           if (first and last points are the same)\n              if (there are no repeated points)\n                  ERROR (need at least two Edges)\n              elseif (the points are planar)\n                  a SheetBody is created\n              else\n                  ERROR (do not know how to \"fill in\" for Face)\n              endif\n           else\n              a WireBody is created\n           endif"
+  },
+  "flend": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "slopea",
+     "doc": "slopea factor for Body A          [default 1]"
+    },
+    {
+     "name": "slopeb",
+     "doc": "slopea factor for Body B          [default 1]"
+    },
+    {
+     "name": "toler",
+     "doc": "matching tolerance during sew     [default 1e-6]"
+    },
+    {
+     "name": "equis",
+     "doc": "spacing method (see below)        [default 0]"
+    },
+    {
+     "name": "npnt",
+     "doc": "number of sample points           [default 33]"
+    },
+    {
+     "name": "plot",
+     "doc": "=1 to write flend.plot            [default 0]"
+    },
+    {
+     "name": "method",
+     "doc": "=1 for old method, =2 for new     [default 1]"
+    }
+   ],
+   "detail": "UDPRIM flend Body1 Body2\n       input arguments (specified as name/value pairs):\n           slopea     slopea factor for Body A          [default 1]\n           slopeb     slopea factor for Body B          [default 1]\n           toler      matching tolerance during sew     [default 1e-6]\n           equis      spacing method (see below)        [default 0]\n           npnt       number of sample points           [default 33]\n           plot       =1 to write flend.plot            [default 0]\n           method     =1 for old method, =2 for new     [default 1]\n       output arguments:\n       usage:\n           pops up to 2 Bodys back to mark from stack\n           pushes FLENDed Body back onto stack\n           if equis=0, equal t-spacing on both A and B\n           if equis=1, equal arc-length spacing on both Bodys\n           if equis=2, equal t-spacing on A; B matches arc-length\n           if equis=3, equal t-spacing on B; A matches arc-length"
+  },
+  "flendExp": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "wght1",
+     "doc": "value of the curvature weight function adjacent"
+    },
+    {
+     "name": "wght2",
+     "doc": "value of the curvature weight function adjacent"
+    },
+    {
+     "name": "mateNodes",
+     "doc": "set to 1 to use only existing Nodes  [default 0]"
+    }
+   ],
+   "detail": "UDPRIM flendExp Body\n       input arguments (specified as name/value pairs):\n           $side1attr  attribute name or name;value on the family of\n                          Edges on one side of the flend and on the\n                          Faces adjacent to the Edges that are to be\n                          replaced by the flend faces\n           $side2attr  attribute name or name;value on the family of\n                          Edges on the other side of the flend and on\n                          the Faces adjacent to the Edges that are to\n                          be replaced by the flend Faces\n           wght1      value of the curvature weight function adjacent\n                          to the Edges marked with side1attr [default 1]\n           wght2      value of the curvature weight function adjacent\n                          to the Edges marked with side2attr [default 1]\n           $outattr   attribute to be put on the new flend Faces and\n                          the Edges between flend Faces\n           mateNodes  set to 1 to use only existing Nodes  [default 0]\n       output arguments:\n       usage:\n           wght1=wght2=1 minimizes the integral of the curvature across\n               the flend\n           wght* > 1 means that the curvature weighting is more at an\n               end than at the middle of the flend curves\n           wght* < 1 means that the curvature weighting is less at an\n               end than at the middle of the flend curves\n           a Face can be marked with both side1attr and side2attr\n           all Faces between Edges in side1attr and side2attr must be\n               marked with either side1attr or side2attr\n           if mateNodes=1, the number of Edges marked with side1attr\n               must be the same as the number of Edges marked with\n               side2attr\n           this is an experimental UDF, which means that results from\n               future versions will likely NOT be backward compatible\n               with the current version"
+  },
+  "freeform": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "imax",
+     "doc": "number of points in i-direction   [default 1]"
+    },
+    {
+     "name": "jmax",
+     "doc": "number of points in j-direction   [default 1]"
+    },
+    {
+     "name": "kmax",
+     "doc": "number of points in k-direction   [default 1]"
+    }
+   ],
+   "detail": "UDPRIM freeform\n       input arguments (specified as name/value pairs):\n           $filename  name of file\n           imax       number of points in i-direction   [default 1]\n           jmax       number of points in j-direction   [default 1]\n           kmax       number of points in k-direction   [default 1]\n           xyz[]      coordinates\n       output arguments:\n       usage:\n           if (filename exists)\n               read imax, jmax, kmax\n               if (kmax <= 1)\n                   for (k=0; k < kmax; k++)\n                       for (j=0; j < jmax; j++)\n                           for (i=0; i < imax; i++)\n                               if (i==0 || i==imax-1 ||\n                                   j==0 || j==jmax-1 ||\n                                   k==0 || k==kmax-1   )\n                                   read x(i,j,k), y(i,j,k), z(i,j,k)\n                               endif\n                           endfor\n                       endfor\n                   endfor\n               else\n                   for (j=0; j < jmax; j++)\n                       for (i=0; i < imax; i++)\n                           read x(i,j,0), y(i,j,0), z(i,j,0)\n                       endfor\n                   endfor\n               endif\n           else\n               for (k=0; k < kmax; k++)\n                   for (j=0; j < jmax; j++)\n                       for (i=0; i < imax; i++)\n                           x(i,j,k) = xyz[3*(i+imax*(j+jmax*k)  ]\n                           y(i,j,k) = xyz[3*(i+imax*(j+jmax*k)+1]\n                           z(i,j,k) = xyz[3*(i+imax*(j+jmax*k)+2]\n                       endfor\n                   endfor\n               endfor\n           endif\n\n           if     (jmax <= 1)\n               generate WireBody\n           elseif (kmax <= 1)\n               generate SheetBody\n           else\n               generate SolidBody from outer planes of data\n           endif"
+  },
+  "ganged": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "tolerance                 [default 0]"
+    }
+   ],
+   "detail": "UDPRIM ganged Mark, Body1, ...\n       input arguments (specified as name/value pairs):\n           $op        SUBTRACT, UNION, or SPLITTER\n           toler      tolerance                 [default 0]\n       output arguments:\n           area       surface area\n           volume     volume of Body created\n       usage:\n           pops Bodys back to Mark\n           uses first Body as a common Body for SUBTRACT, UNION, or SPLITTER\n           if SPLITTER and first Body is a SheetBody, a scribed SheetBody results"
+  },
+  "guide": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "nxsect",
+     "doc": "number of xsections to create [default 5]"
+    },
+    {
+     "name": "origin",
+     "doc": "x;y;z in Body1 for beginning of guide curve"
+    }
+   ],
+   "detail": "UDPRIM guide Body1 Body2\n       input arguments (specified as name/value pairs):\n           nxsect     number of xsections to create [default 5]\n           origin     x;y;z in Body1 for beginning of guide curve\n           axis[]     translation type (see below)\n       output arguments:\n       usage:\n           Body1 is profile\n           Body2 is guide curve\n           if     axis=x;y;z;1;0;0\n           elseif axis=x;y;z;0;1;0\n           elseif axis=x;y;z;0;0;1\n           else"
+  },
+  "hex": {
+   "kind": "udp",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM hex\n       input arguments (specified as name/value pairs):\n           corners[]  coordinate values at corners (24 values)\n                         x0, y0, z0, x1, y1, z1, ...\n\n                               ^ V\n                               |\n                               2----------3\n                              /:         /|\n                             / :        / |\n                            /  :       /  |\n                           6----------7   |\n                           |   0------|---1  --> U\n                           |  '       |  /\n                           | '        | /\n                           |'         |/\n                           4----------5\n                          /\n                         W\n\n           uknots[]   optional list of knots in U direction\n           vknots[]   optional list of knots in V direction\n           wknots[]   optional list of knots in W direction\n       output arguments:\n           area       surface area\n           volume     volume of Body created\n       usage:\n           generates a hexahedron\n           there are no check for duplicate vertices\n           sensitvities not computed"
+  },
+  "import": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "filename",
+     "doc": "name of file1 (prepended with '$' or '$$/')"
+    },
+    {
+     "name": "getcolors",
+     "doc": "if getcolors=1, get Colors from STP/IGS   [default 0]"
+    }
+   ],
+   "detail": "UDPRIM import\n       input arguments (specified as name/value pairs):\n           filename   name of file1 (prepended with '$' or '$$/')\n           bodynumber number of body within filename (bias-1)   [default 1]\n                  if bodynumber=-1, then all Bodys are returned in one Group\n           getcolors  if getcolors=1, get Colors from STP/IGS   [default 0]\n                  as _color attribute\n       output arguments:\n           numbodies  number of bodys in file\n       usage:\n           read the .egads or .stp file\n           extract the bodynumber'th Body"
+  },
+  "hollowProps": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "tessFact",
+     "doc": "tessellation factor                       [default 1]"
+    },
+    {
+     "name": "stlfile",
+     "doc": "(optional) filename of stl file created"
+    }
+   ],
+   "detail": "UDPRIM hollowProps Body\n       input arguments (specified as name/value pairs):\n           tessFact   tessellation factor                       [default 1]\n           stlfile    (optional) filename of stl file created\n       output arguments:\n           volume     volume of layer(s)\n           area       APPROXIMATE surface area of offset(s)\n           xcg        x-location of CG of layer(s)\n           ycg        y-location of CG of layer(s)\n           zcg        z-location of CG of layer(s)\n           Ixx        moment of inertia of layer(s)\n           Ixy\n           Ixz\n           Iyy\n           Iyz\n           IZZ\n       usage:\n           generates approximate offsets using a tessellation\n           the offset distance for each Shell is specified by\n               an __offset__ attribute on one (or more) of\n               its Faces\n           only one unique __offset__ can be set for each Shell"
+  },
+  "linalg": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM linalg Body1\n       input arguments (specified as name/value pairs);\n           $oper      $add   for @@ans = M1 + M2\n                      $sub   for @@ans = M1 - M2\n                      $mult  for @@ans = M1 * M2\n                      $div   for M1 * @@ans = M2\n                      $solve for M1 * @@ans = M2\n                      $trans for @@ans = (M1)transpose\n           M1[]       input matrix 1\n           M2[]       input matrix 2\n       output arguments:\n           ans[]      output matrix\n       usage:\n           perform indicated matrix operation\n           Body1 is left on stack"
+  },
+  "matchBodys": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "matching tolerance scale             [default 0]"
+    },
+    {
+     "name": "makemaps",
+     "doc": "method selector                      [default 0]"
+    }
+   ],
+   "detail": "UDPRIM matchBodys Body1 Body2\n       input arguments (specified as name/value pairs):\n           toler      matching tolerance scale             [default 0]\n           $attr      attribute to copy from Body1 to Body2\n                         only if makemaps=0\n           makemaps   method selector                      [default 0]\n                         =0  add _nodeMatches_, _edgeMatches_, and\n                             _faceMatches_ Attributes to Bodys\n                         =1  add _nodeMap_, _edgeMap_, and _faceMap_\n                             Attributes to Bodys\n       output arguments:\n           nnodes     number of matching Nodes  (or 0 if makemaps=1)\n           nedges     number of matching Edges  (or 0 if makemaps=1)\n           nfaces     number of matching Faces  (or 0 if makemaps=1)\n       notes:"
+  },
+  "mechanism": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM mechanism Mark Body1 ...\n       input arguments (specified as name/value pairs):\n           $fixed     semi-colon-separated string of Csystems\n                          whose locations are fixed\n       output arguments:\n       usage:\n           copies of all the Bodys on the stack since the Mark\n              are placed on the stack, possibly rotated and/or\n              translated so that their Csystem are aligned\n           motion is only made in the X-Y plane"
+  },
+  "naca": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "series",
+     "doc": "NACA 4-digit designator             [default 0012]"
+    },
+    {
+     "name": "camber",
+     "doc": "maximum camber    (percent chord)   [default 0.0]"
+    },
+    {
+     "name": "maxloc",
+     "doc": "location of max camber  (% chord)   [default 0.4]"
+    },
+    {
+     "name": "thickness",
+     "doc": "maximum thickness (percent chord)   [default 0.0]"
+    },
+    {
+     "name": "offset",
+     "doc": "create offset (>0 for larger)       [default 0.0]"
+    },
+    {
+     "name": "sharpte",
+     "doc": "=1 to change thickness for sharp TE [default 0  ]"
+    }
+   ],
+   "detail": "UDPRIM naca\n       input arguments (specified as name/value pairs):\n           series     NACA 4-digit designator             [default 0012]\n           camber     maximum camber    (percent chord)   [default 0.0]\n           maxloc     location of max camber  (% chord)   [default 0.4]\n           thickness  maximum thickness (percent chord)   [default 0.0]\n           offset     create offset (>0 for larger)       [default 0.0]\n           sharpte    =1 to change thickness for sharp TE [default 0  ]\n       output arguments:\n       usage:\n           if (camber == 0 && maxloc == 0.4 && thickness == 0)\n               extract camber, maxloc, and thickness from series\n           endif\n           if (thickness==0)\n               generate WireBody of camber line in xy-plane\n           else\n               generate SheetBody in xy-plane\n           endif\n       notes:\n           leading  edge is at (0,0,0)\n           trailing edge is at (1,0,0)\n           airfoil generated in x-y plane\n           if sharpte=1, the x^4 coefficient in thickness eqn is changed"
+  },
+  "naca456": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "thkcode",
+     "doc": "thickness code: $4, $4M, $63, $63A, $64, $64A, $65, $65A,"
+    },
+    {
+     "name": "toc",
+     "doc": "thickness/chord ratio"
+    },
+    {
+     "name": "xmaxt",
+     "doc": "chordwise location of maximum thickness (only for $4M)"
+    },
+    {
+     "name": "leindex",
+     "doc": "leading edge raius parameter (only for $4M)"
+    },
+    {
+     "name": "camcode",
+     "doc": "camber code: $0, $2, $3, $3R, $6 or $6M"
+    },
+    {
+     "name": "cmax",
+     "doc": "maximum camber/chord"
+    },
+    {
+     "name": "xmaxc",
+     "doc": "chordwise location of maximum camber (only for $2)"
+    },
+    {
+     "name": "cl",
+     "doc": "design lift coefficient (only for $3, $3R, $6x, and $6xA)"
+    },
+    {
+     "name": "a",
+     "doc": "extent of constant loading (only for $6x and $6xA)"
+    }
+   ],
+   "detail": "UDPRIM naca456\n       input arguments (specified as name/value pairs):\n           thkcode    thickness code: $4, $4M, $63, $63A, $64, $64A, $65, $65A,\n                         $66, or $67\n           toc        thickness/chord ratio\n           xmaxt      chordwise location of maximum thickness (only for $4M)\n           leindex    leading edge raius parameter (only for $4M)\n           camcode    camber code: $0, $2, $3, $3R, $6 or $6M\n           cmax       maximum camber/chord\n           xmaxc      chordwise location of maximum camber (only for $2)\n           cl         design lift coefficient (only for $3, $3R, $6x, and $6xA)\n           a          extent of constant loading (only for $6x and $6xA)\n       output arguments:\n       usage:\n           NACA 00tt    -> thkcode=$4,   toc=tt/100,\n                           camcode=$0\n           NACA mptt    -> thkcode=$4,   toc=tt/100,\n                           camcode=$2,   cmax=m/100, xmaxc=p/10\n           NACA mptt-lx -> thkcode=$4M,  toc=tt/100, leindex=l, xmaxt=x,\n                           camcode=$2,   cmax=m/100, xmaxc=p/10\n           NACA mp0tt   -> thkcode=$4,   toc=tt/100,\n                           camcode=$3,   cl=m*.15,   xmaxc=p/20\n           NACA mp1tt   -> thkcode=$4,   toc=tt/100,\n                           camcode=$3R,  cl=m*.15,   xmaxc=p/20\n           NACA 63-mtt  -> thkcode=$63,  toc=tt/100,\n                           camcode=$6,   cl=m/10,    a=??\n           NACA 63Amtt  -> thkcode=$63A, toc=tt/100,\n                           camcode=$6M,  cl=m/10,    a=0.8\n           NACA 64-mtt  -> thkcode=$64,  toc=tt/100,\n                           camcode=$6,   cl=m/10,    a=??\n           NACA 64Amtt  -> thkcode=$64A, toc=tt/100,\n                           camcode=$6M,  cl=m/10,    a=0.8\n           NACA 65-mtt  -> thkcode=$65,  toc=tt/100,\n                           camcode=$6,   cl=m/10,    a=??\n           NACA 65Amtt  -> thkcode=$65A, toc=tt/100,\n                           camcode=$6M,  cl=m/10,    a=0.8\n           NACA 66-mtt  -> thkcode=$66,  toc=tt/100,\n                           camcode=$6,   cl=m/10,    a=??\n           NACA 67-mtt  -> thkcode=$67,  toc=tt/100,\n                           camcode=$6,   cl=m/10,    a=??\n       notes:\n           NACA 5-series are described above as mp0tt and mp1tt\n           leading  edge is at (0,0,0)\n           trailing edge is at (1,0,0)\n           airfoil generated in x-y plane\n           this UDP may not be available if ESP was compiled without\n              a fortran compiler"
+  },
+  "naca6mc": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM naca6mc Body\n       input arguments (specified as name/value pairs):\n           clt[]      design lift coefficients\n           a[]        extent of constant loadings\n       output arguments:\n       usage:\n           camber line shape is sum of NACA65-series camberlines that\n               are described by clt and a\n           if Body has only one Node\n               generate a WireBody\n           otherwise\n               generate a SheetBody by using the first Edge of Body as\n                   a thickness distribution\n        note:\n           if generating a SheetBody, the first Edge must be of unit\n               length"
+  },
+  "nacelle": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "length",
+     "doc": "length of nacells"
+    },
+    {
+     "name": "deltah",
+     "doc": "difference in height between front"
+    },
+    {
+     "name": "rakeang",
+     "doc": "front rake angle (deg)           [default 0]"
+    }
+   ],
+   "detail": "UDPRIM nacelle Body\n       input arguments (specified as name/value pairs):\n           f_rad[4]   front super-ellipse radii\n           a_rad[4]   aft   super-ellipse radii\n           f_pow[4]   front super-ellipse powers       [default 2]\n           a_pow[4]   aft   super-ellipse powers       [default 2]\n           length     length of nacells\n           deltah     difference in height between front\n                          and aft super-ellipses       [default 0]\n           rakeang    front rake angle (deg)           [default 0]\n       output arguments:\n       usage:\n           the inlet Body is automatically scaled 0<=x<=1"
+  },
+  "nurbbody": {
+   "kind": "udp",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM nurbbody\n       input arguments (specified as name/value pairs):\n           $filename  name of file\n       output arguments:\n       usage:\n           build a SolidBody with untrimmed specified in filename\n           for each Nurb, file contains 7-integer head followed\n              by the real data as specified in egads.pdf file"
+  },
+  "nuscale": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "xscale",
+     "doc": "scale factor in X-direction       [default 1]"
+    },
+    {
+     "name": "yscale",
+     "doc": "scale factor in Y-direction       [default 1]"
+    },
+    {
+     "name": "zscale",
+     "doc": "scale factor in Z-direction       [default 1]"
+    },
+    {
+     "name": "xcent",
+     "doc": "center of scaling in X-direction  [default 0]"
+    },
+    {
+     "name": "ycent",
+     "doc": "center of scaling in Y-direction  [default 0]"
+    },
+    {
+     "name": "zcent",
+     "doc": "center of scaling in Z-direction  [default 0]"
+    },
+    {
+     "name": "mincp",
+     "doc": "minimum control points            [default 1]"
+    },
+    {
+     "name": "mindeg",
+     "doc": "minimum degree                    [default 1]"
+    },
+    {
+     "name": "showsize",
+     "doc": "=1 to show size of all BSPLINEs   [default 0]"
+    }
+   ],
+   "detail": "UDPRIM nuscale Body\n       input arguments (specified as name/value pairs):\n           xscale     scale factor in X-direction       [default 1]\n           yscale     scale factor in Y-direction       [default 1]\n           zscale     scale factor in Z-direction       [default 1]\n           xcent      center of scaling in X-direction  [default 0]\n           ycent      center of scaling in Y-direction  [default 0]\n           zcent      center of scaling in Z-direction  [default 0]\n           mincp      minimum control points            [default 1]\n           mindeg     minimum degree                    [default 1]\n           showsize   =1 to show size of all BSPLINEs   [default 0]\n       output arguments:\n       usage:\n           converts Body on stack to BSplines\n           pushes modified Body onto stack"
+  },
+  "offset": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "nodelist",
+     "doc": "(optional) list of Nodes at which dist is specified"
+    },
+    {
+     "name": "nodedist",
+     "doc": "(optional) list of distances"
+    },
+    {
+     "name": "edgelist",
+     "doc": "list of Edges that scribed are generate away from"
+    },
+    {
+     "name": "facelist",
+     "doc": "list of Faces that are scribed"
+    },
+    {
+     "name": "dist",
+     "doc": "offset distance"
+    }
+   ],
+   "detail": "UDPRIM offset Body\n       input arguments (specified as name/value pairs):\n           nodelist   (optional) list of Nodes at which dist is specified\n           nodedist   (optional) list of distances\n           edgelist   list of Edges that scribed are generate away from\n           facelist   list of Faces that are scribed\n           dist       offset distance\n           $attrname  name of attribute to put on Faces between the\n                          offset Edges and the Edges in edgeList\n       output arguments:\n       usage:\n           if Body is a planar WireBody or SheetBody\n               make a WireBody of SheetBody that is dist\n                   away from Body\n           else\n               scribe Edges on facelist that are dist\n                   away from edgelist\n           nodelist and nodedist must have the same number of entries\n           if nodelist and nodedist are specified, override\n               the offset distance at nodelist[i] with nodedist[i]"
+  },
+  "offsetExp": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "dist",
+     "doc": "the approximate distance between the offset"
+    }
+   ],
+   "detail": "UDPRIM offsetExp Body\n       input arguments (specified as name/value pairs):\n           $faceAttr  attribute name or name=value on Faces on which\n                          the offset can be made\n           $edgeAttr  attribute name or name=value for Edges from\n                          which the offset will be created\n           dist       the approximate distance between the offset\n                          Edges and the Edges marked with edgeAttr\n           $outAttr   name of attribute to be put on offset Edges and\n                          Faces between the offset Edges and the Edges\n                          with the edgeAttr attribute\n       output arguments:\n       usage:\n           the Body produced is the input Body scribed by the offset\n               Edges (with Edges and Faces marked with outAttr)\n           this is an experimental UDF, which means that results from\n               future versions will likely NOT be backward compatible\n               with the current version"
+  },
+  "parabaloid": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "xlength",
+     "doc": "length along axis in X direction"
+    },
+    {
+     "name": "yradius",
+     "doc": "radius in Y-direction"
+    },
+    {
+     "name": "zradius",
+     "doc": "radius in Z-direction"
+    }
+   ],
+   "detail": "UDPRIM parabaloid\n       input arguments (specified as name/value pairs):\n           xlength    length along axis in X direction\n           yradius    radius in Y-direction\n           zradius    radius in Z-direction\n       output arguments:\n       usage:\n           if yadius>0 and zradius>0\n               build a parabaloid (SolidBody)\n           elseif yradius>0\n               build a parabola (SheetBody) in x-z plane\n           elseif zradius>0\n               build a parabola (SheetBody) in x-y plane"
+  },
+  "parsec": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "yte",
+     "doc": "trailing edge height   [default 0]"
+    }
+   ],
+   "detail": "UDPRIM parsec\n       input arguments (specified as name/value pairs):\n           yte        trailing edge height   [default 0]\n           param[]    Sobiesky's parameters  [no defaults]\n                      [1] = rle\n                      [2] = xtop\n                      [3] = ytop\n                      [4] = d2x/dy2 at top\n                      [5] = top theta at trailing edge (degrees)\n                      [6] = xbot\n                      [7] = ybot\n                      [8] = d2x/dy2 at bot\n                      [9] = bot theta at trailing edge (degrees)\n           poly[]     polynomial coefficient [no defaults]\n                      [  1 to  n] for top polynomial\n                      [n+1 to 2n] for bot polynomial\n           ztail[2]   height of upper and lower trailing edge (2 values)\n       output arguments:\n       usage:\n           either param or poly (but not both) must be specified\n       notes:\n           leading  edge is at (0,0,0)\n           trailing edge is at (1,yte,0)\n           airfoil generated in x-y plane"
+  },
+  "patch": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM patch Body\n       input arguments (specified as name/value pairs):\n           edgeList[] list of Edge numbers to be filled in\n       output arguments:\n       usage:\n           fills in a loop of Edges with a smooth Face\n       notes:\n           the Edges must form a closed loop\n           if a Node associated with an Edge has the attribuite\n               _patchCorn=2, then the Nodes is at the corner\n               of the Face\n           if an Edge has attribute _patchBC!=0\n               interior control point spacing is adjuested by _patchBC"
+  },
+  "pod": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "length",
+     "doc": "length of pod          [default 0]"
+    },
+    {
+     "name": "fineness",
+     "doc": "fineness ratio         [default 0]"
+    }
+   ],
+   "detail": "UDPRIM pod\n       input arguments (specified as name/value pairs):\n           length     length of pod          [default 0]\n           fineness   fineness ratio         [default 0]\n       output arguments:\n           volume     enclosed volume\n       usage:\n           creates VSP-style pod\n       notes:\n           leading  edge is at (0,0,0)\n           trailing edge is at (1,length,0)"
+  },
+  "poly": {
+   "kind": "udp",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM poly\n       input arguments (specified as name/value pairs):\n           points[]   array of points (x,y,z,x,...)\n       output arguments:\n       usage:\n           generate general polyhedron\n       notes:\n           npoints=1   point\n           npoints=2   line\n           npoints=3   triangle\n           npoints=4   quadrilateral\n           npoints=5   pyramid\n           npoints=6   wedge\n           npoints=8   hexahedron\n           duplicate points allowed"
+  },
+  "printBbox": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM printBbox Body\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           prints bounding box info for Body on top of stack"
+  },
+  "printBrep": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM printBrep Body\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           prints BREP info for Body on top of stack"
+  },
+  "printEgo": {
+   "kind": "udf",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM printEgo Body\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           prints Ego info for Body on top of stack"
+  },
+  "prop": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "nblade",
+     "doc": "number of blades       [default 2]"
+    },
+    {
+     "name": "cpower",
+     "doc": "power coefficient"
+    },
+    {
+     "name": "lambda",
+     "doc": "advance ratio"
+    },
+    {
+     "name": "reyr",
+     "doc": "reynolds number based on"
+    },
+    {
+     "name": "rtip",
+     "doc": "tip radius"
+    },
+    {
+     "name": "rhub",
+     "doc": "hub radius"
+    },
+    {
+     "name": "clift",
+     "doc": "design section lift coefficient"
+    },
+    {
+     "name": "cdrag",
+     "doc": "design section drag coefficient"
+    },
+    {
+     "name": "alfa",
+     "doc": "design angle of attack (deg)"
+    },
+    {
+     "name": "shdiam",
+     "doc": "shaft diameter (or 0)  [default 0]"
+    },
+    {
+     "name": "shxmin",
+     "doc": "minimum x of shaft"
+    },
+    {
+     "name": "shxmax",
+     "doc": "maximum x of shaft"
+    },
+    {
+     "name": "spdiam",
+     "doc": "spinner diameter (or 0)[default 0]"
+    },
+    {
+     "name": "spxmin",
+     "doc": "minimum x of spinner"
+    }
+   ],
+   "detail": "UDPRIM prop\n       input arguments (specified as name/value pairs):\n           nblade     number of blades       [default 2]\n           cpower     power coefficient\n           lambda     advance ratio\n           reyr       reynolds number based on\n                         tip radius and freestream\n           rtip       tip radius\n           rhub       hub radius\n           clift      design section lift coefficient\n           cdrag      design section drag coefficient\n           alfa       design angle of attack (deg)\n           shdiam     shaft diameter (or 0)  [default 0]\n           shxmin     minimum x of shaft\n           shxmax     maximum x of shaft\n           spdiam     spinner diameter (or 0)[default 0]\n           spxmin     minimum x of spinner\n        output arguments:\n           cthrust    thrust coefficient\n           eff        efficiency\n        usage:\n           generates a propeller\n           if shdiam is positive, a shaft is generated too\n           if spdiam is positive, a spinner is generated too\n        notes:\n           uses design technique by Adkins and Liebeck"
+  },
+  "radwaf": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "ysize",
+     "doc": "y-extent of frames"
+    },
+    {
+     "name": "zsize",
+     "doc": "z-extent of frames"
+    },
+    {
+     "name": "nspoke",
+     "doc": "number of radial spokes"
+    }
+   ],
+   "detail": "UDPRIM radwaf\n       input arguments (specified as name/value pairs):\n           ysize      y-extent of frames\n           zsize      z-extent of frames\n           nspoke     number of radial spokes\n           xframe[]   array of frame locations\n       output arguments:\n       usage:\n           generates a series of frames and spokes\n           Faces in frames are attributed with:\n              frame[0]   frame number   (bias-1)\n              frame[1]   segment number (bias-1)\n           Faces in spokes are attributed with:\n              spoke[0]   spoke number   (bias-1)\n              spoke[1]   segment number (bias-1)"
+  },
+  "removeNodes": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "angle",
+     "doc": "maximum allowable dihedral"
+    }
+   ],
+   "detail": "UDPRIM removeNodes Body\n        input arguments (specified as name/value pairs):\n            angle      maximum allowable dihedral\n                          angle (degrees)         [default 5]\n        output arguments:\n        usage:\n            remove Nodes that are only used by two Edges and two\n                Faces (ie, spurious Nodes) if the dihedral angle\n                is not greater than angle\n        notes:"
+  },
+  "runCAD": {
+   "kind": "udp",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM runCAD\n       input arguments (specified as name/value pairs):\n           $toolname  name of executable\n           $casename  name of embedded .csm file\n           pmtrs[]    list of parameters that cause no recycling\n       output arguments:\n       usage:\n           call an external CAD program to generate .stp and .dots files"
+  },
+  "sample": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "dx",
+     "doc": "size in X direction    [default 0]"
+    },
+    {
+     "name": "dy",
+     "doc": "size in Y direction    [default 0]"
+    },
+    {
+     "name": "dz",
+     "doc": "size in Z direction    [default 0]"
+    }
+   ],
+   "detail": "UDPRIM sample\n       input arguments (specified as name/value pairs):\n           dx         size in X direction    [default 0]\n           dy         size in Y direction    [default 0]\n           dz         size in Z direction    [default 0]\n           center[]   center of Body         [default 0;0;0]\n       output arguments:\n           area       surface area\n           volume     enclosed volume\n       usage:\n           if center is prescribed, it must contain 3 values\n           if all dx, dy, dz are positive\n              make SolidBody centered at center\n           elseif two of dx, dy, dz are positive\n              make SheetBody centered at center\n           elseif one of dx, dy, dz is positive\n              make WireBody centered at center\n           else\n              error\n           endif"
+  },
+  "sew": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "toler",
+     "doc": "tolerance"
+    },
+    {
+     "name": "bodynum",
+     "doc": "Body in file to process  [default 0]"
+    },
+    {
+     "name": "keepfrags",
+     "doc": "=1 to keep fragments     [default 0]"
+    }
+   ],
+   "detail": "UDPRIM sew\n       input arguments (specified as name/value pairs):\n           $filename  name of file\n           toler      tolerance\n           bodynum    Body in file to process  [default 0]\n           removedups =1 to remove duplicates  [default 0]\n           keepfrags  =1 to keep fragments     [default 0]\n       output arguments:\n       usage:\n           read the .egads, .igs, or .stp file\n           combines the various bodies into a single SHEET or SolidBody\n           if specified toler is smaller than Face tolers, use Face tolers"
+  },
+  "shadow": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "numpts",
+     "doc": "number of GraphPaper points  [default 1001]"
+    }
+   ],
+   "detail": "UDPRIM shadow Body\n       input arguments (specified as name/value pairs):\n           numpts     number of GraphPaper points  [default 1001]\n       output arguments:\n           area       projected area\n           xcent      x-centroid of projected area\n           ycent      y-centroid of projected area\n           ixx        moment  of inertia\n           ixy        product of inertia\n           iyy        moment  of inertia\n       usage:\n           projects Body onto x-y plane and computes mass\n               properties of projection"
+  },
+  "slices": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "nslice",
+     "doc": "number of slices"
+    }
+   ],
+   "detail": "UDPRIM slices Body\n       input arguments (specified as name/value pairs):\n           nslice     number of slices\n           $dirn      direction x, X, y, Y, z, or, Z\n       output arguments:\n       usage:\n           pops one Body off stack\n           pushes many Bodys onto stack"
+  },
+  "stag": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "rad1",
+     "doc": "leading edge radius"
+    },
+    {
+     "name": "beta1",
+     "doc": "leading edge camber angle"
+    },
+    {
+     "name": "gama1",
+     "doc": "part of leading edge circle that is exposed"
+    },
+    {
+     "name": "rad2",
+     "doc": "trailing edge radius"
+    },
+    {
+     "name": "beta2",
+     "doc": "trailing edge camber angle"
+    },
+    {
+     "name": "gama2",
+     "doc": "part of trailing edge circle that is exposed"
+    },
+    {
+     "name": "alfa",
+     "doc": "stagger angle (between LE and TE)"
+    },
+    {
+     "name": "xfrnt",
+     "doc": "location of forward  control point"
+    },
+    {
+     "name": "xrear",
+     "doc": "location of rearward control point"
+    }
+   ],
+   "detail": "UDPRIM stag\n       input arguments (specified as name/value pairs):\n           rad1       leading edge radius\n           beta1      leading edge camber angle\n           gama1      part of leading edge circle that is exposed\n           rad2       trailing edge radius\n           beta2      trailing edge camber angle\n           gama2      part of trailing edge circle that is exposed\n           alfa       stagger angle (between LE and TE)\n           xfrnt      location of forward  control point\n           xrear      location of rearward control point\n       output arguments:\n       usage:\n           generate a simple turbomachinery airfoil"
+  },
+  "splitFace": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "iface",
+     "doc": "Face index (bias-1)"
+    }
+   ],
+   "detail": "UDPRIM splitFace Body\n       input arguments (specified as name/value pairs):\n           iface       Face index (bias-1)\n           beg[]       either 1 value:  Node index (bias 1) at beg\n                              2 values: (u;v) in Face iface at beg\n                              3 values: (x;y;z) at beg\n           end[]       either 1 value:  Node index (bias 1) at end\n                              2 values: (u;v) in Face iface at end\n                              3 values: (x;y;z) at end\n       output arguments:\n       usage:\n           splits a Face on a straight (u,v) line between beg and end"
+  },
+  "stiffener": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "depth",
+     "doc": "depth in direction of midpoint local    [default 0]"
+    },
+    {
+     "name": "angle",
+     "doc": "cut-back angles (deg) at end            [default 0]"
+    }
+   ],
+   "detail": "UDPRIM stiffener Body\n       input arguments (specified as name/value pairs):\n           beg[]       either 2 values (u;v) or 3 values (x;y;z) at beg\n           end[]       either 2 values (u;v) or 3 values (x;y;z) at end\n           depth       depth in direction of midpoint local    [default 0]\n           angle       cut-back angles (deg) at end            [default 0]\n       output arguments:\n       usage:\n           create a stiffener for the SheetBody on the stack"
+  },
+  "supell": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "rx",
+     "doc": "width  in X-direction                       [default 0]"
+    },
+    {
+     "name": "rx_w",
+     "doc": "width  on left   (west)  side               [default 0]"
+    },
+    {
+     "name": "rx_e",
+     "doc": "width  on right  (east)  side               [default 0]"
+    },
+    {
+     "name": "ry",
+     "doc": "height in Y-direction                       [default 0]"
+    },
+    {
+     "name": "ry_s",
+     "doc": "height on bottom (south) side               [default 0]"
+    },
+    {
+     "name": "ry_n",
+     "doc": "height on top    (north) side               [default 0]"
+    },
+    {
+     "name": "m",
+     "doc": "superellipse x power                        [default 0]"
+    },
+    {
+     "name": "m_w",
+     "doc": "superellipse x power on left   (west ) side [default 0]"
+    },
+    {
+     "name": "m_e",
+     "doc": "superellipse x power on right  (east ) side [default 0]"
+    },
+    {
+     "name": "m_s",
+     "doc": "superellipse x power on bottom (south) side [default 0]"
+    },
+    {
+     "name": "m_n",
+     "doc": "superellipse x power on top    (north) side [default 0]"
+    },
+    {
+     "name": "m_sw",
+     "doc": "superellipse x power in southwest quadrant  [default 0]"
+    },
+    {
+     "name": "m_se",
+     "doc": "superellipse x power in southeast quadrant  [default 0]"
+    },
+    {
+     "name": "m_nw",
+     "doc": "superellipse x power in northwest quadrant  [default 0]"
+    },
+    {
+     "name": "m_ne",
+     "doc": "superellipse x power in northeast quadrant  [default 0]"
+    },
+    {
+     "name": "n",
+     "doc": "superellipse y power                        [default 2]"
+    },
+    {
+     "name": "n_w",
+     "doc": "superellipse y power on left   (west ) side [default 2]"
+    },
+    {
+     "name": "n_e",
+     "doc": "superellipse y power on right  (east ) side [default 2]"
+    },
+    {
+     "name": "n_s",
+     "doc": "superellipse y power on bottom (south) side [default 2]"
+    },
+    {
+     "name": "n_n",
+     "doc": "superellipse y power on top    (north) side [default 2]"
+    },
+    {
+     "name": "n_sw",
+     "doc": "superellipse y power in southwest quadrant  [default 2]"
+    },
+    {
+     "name": "n_se",
+     "doc": "superellipse y power in southeast quadrant  [default 2]"
+    },
+    {
+     "name": "n_nw",
+     "doc": "superellipse y power in northwest quadrant  [default 2]"
+    },
+    {
+     "name": "n_ne",
+     "doc": "superellipse y power in northeast quadrant  [default 2]"
+    },
+    {
+     "name": "offset",
+     "doc": "create offset (>0 for larger)               [default 0]"
+    },
+    {
+     "name": "nquad",
+     "doc": "=1 ne wire, =2 ne/nw wire, =4 sheet         [default 4]"
+    },
+    {
+     "name": "numpnts",
+     "doc": "number of points in each quadrant           [default 11]"
+    },
+    {
+     "name": "slpfact",
+     "doc": "distance at ends to specify slope           [default 0]"
+    }
+   ],
+   "detail": "UDPRIM supell\n       input arguments (specified as name/value pairs):\n           rx        width  in X-direction                       [default 0]\n           rx_w      width  on left   (west)  side               [default 0]\n           rx_e      width  on right  (east)  side               [default 0]\n           ry        height in Y-direction                       [default 0]\n           ry_s      height on bottom (south) side               [default 0]\n           ry_n      height on top    (north) side               [default 0]\n           m         superellipse x power                        [default 0]\n           m_w       superellipse x power on left   (west ) side [default 0]\n           m_e       superellipse x power on right  (east ) side [default 0]\n           m_s       superellipse x power on bottom (south) side [default 0]\n           m_n       superellipse x power on top    (north) side [default 0]\n           m_sw      superellipse x power in southwest quadrant  [default 0]\n           m_se      superellipse x power in southeast quadrant  [default 0]\n           m_nw      superellipse x power in northwest quadrant  [default 0]\n           m_ne      superellipse x power in northeast quadrant  [default 0]\n           n         superellipse y power                        [default 2]\n           n_w       superellipse y power on left   (west ) side [default 2]\n           n_e       superellipse y power on right  (east ) side [default 2]\n           n_s       superellipse y power on bottom (south) side [default 2]\n           n_n       superellipse y power on top    (north) side [default 2]\n           n_sw      superellipse y power in southwest quadrant  [default 2]\n           n_se      superellipse y power in southeast quadrant  [default 2]\n           n_nw      superellipse y power in northwest quadrant  [default 2]\n           n_ne      superellipse y power in northeast quadrant  [default 2]\n           offset    create offset (>0 for larger)               [default 0]\n           nquad     =1 ne wire, =2 ne/nw wire, =4 sheet         [default 4]\n           numpnts   number of points in each quadrant           [default 11]\n           slpfact   distance at ends to specify slope           [default 0]\n       output arguments:\n       usage:\n           superellipse is generated separately in each quadrant, using:\n               edge 1:\n                   rx_e  is latest rx or rx_e\n                   ry_n  is latest ry or ry_n\n                   n_ne  is latest n, n_n, n_e, or n_ne\n                   m_ne  is latest m, m_n, m_e, or m_ne\n               edge 2:\n                   rx_w  is latest rx or rx_w\n                   ry_n  is latest ry or ry_n\n                   n_nw  is latest n, n_n, n_w, or n_nw\n                   m_nw  is latest m, m_n, m_w, or m_nw\n               edge 3:\n                   rx_w  is latest rx or rx_w\n                   ry_s  is latest ry or ry_s\n                   n_sw  is latest n, n_s, n_w, or n_sw\n                   m_sw  is latest m, m_s, m_w, or m_sw\n               edge 4:\n                   rx_e  is latest rx or rx_e\n                   ry_s  is latest ry or ry_s\n                   n_se  is latest n, n_s, n_e, or n_se\n                   m_se  is latest m, m_s, m_e, or m_se\n           to get a simple ellipse, only need to specify rx and ry\n           nquad=1 and nquad=2 create WireBodys, nquad=4 creates SheetBody\n       notes:\n           if any m==0, then m is set to corresponding n\n           offset is not available if any m!=n\n           negative slpfac prescribes correct slopes at junctions\n           super-ellipse centered at (0,0,0)\n           super-ellipse generated in x-y plane"
+  },
+  "tblade": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "ncp",
+     "doc": "number of control points in fit"
+    },
+    {
+     "name": "chord",
+     "doc": "override values"
+    },
+    {
+     "name": "thk_c",
+     "doc": "override values"
+    },
+    {
+     "name": "inci",
+     "doc": "override values"
+    },
+    {
+     "name": "devn",
+     "doc": "override values"
+    },
+    {
+     "name": "cur2",
+     "doc": "override values"
+    },
+    {
+     "name": "cur3",
+     "doc": "override values"
+    },
+    {
+     "name": "cur4",
+     "doc": "override values"
+    },
+    {
+     "name": "cur5",
+     "doc": "override values"
+    },
+    {
+     "name": "cur6",
+     "doc": "override values"
+    },
+    {
+     "name": "cur7",
+     "doc": "override values"
+    },
+    {
+     "name": "in_beta",
+     "doc": "override values"
+    },
+    {
+     "name": "out_beta",
+     "doc": "override values"
+    },
+    {
+     "name": "u2",
+     "doc": "override values"
+    },
+    {
+     "name": "u3",
+     "doc": "override values"
+    },
+    {
+     "name": "u4",
+     "doc": "override values"
+    },
+    {
+     "name": "u5",
+     "doc": "override values"
+    },
+    {
+     "name": "u6",
+     "doc": "override values"
+    },
+    {
+     "name": "span_in_beta",
+     "doc": "override values"
+    },
+    {
+     "name": "span_out_beta",
+     "doc": "override values"
+    },
+    {
+     "name": "span_curv_ctrl",
+     "doc": "override values"
+    }
+   ],
+   "detail": "UDPRIM tblade\n       input arguments (specified as name/value pairs):\n           $filename      Tblade input file\n           $auxname       name of either spancontrolinputs or\n                             controlinputs file (depending on input file)\n           ncp             number of control points in fit\n           chord           override values\n           thk_c           override values\n           inci            override values\n           devn            override values\n           cur2            override values\n           cur3            override values\n           cur4            override values\n           cur5            override values\n           cur6            override values\n           cur7            override values\n           in_beta         override values\n           out_beta        override values\n           u2              override values\n           u3              override values\n           u4              override values\n           u5              override values\n           u6              override values\n           span_in_beta    override values\n           span_out_beta   override values\n           span_curv_ctrl  override values\n       output arguments:\n       usage:\n           filename is read into Tblade\n           values specified in other arguments (such as chord)\n              overwrite the values from the file\n           Tblade is executed\n           airfoils produced in Tblade are fit with ncp control points\n           hub and tip are generated from bodies of revolution\n           airfoils are blended into a volume"
+  },
+  "waffle": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "depth",
+     "doc": "depth in z-direction   [default 1]"
+    },
+    {
+     "name": "progress",
+     "doc": "turn on progress print [default 0]"
+    },
+    {
+     "name": "layout",
+     "doc": "generate WireBodys instead of waffle [default 0]"
+    }
+   ],
+   "detail": "UDPRIM waffle\n       input arguments (specified as name/value pairs):\n           depth      depth in z-direction   [default 1]\n           segments[] array of segments\n           $filename  name of file\n           progress   turn on progress print [default 0]\n           layout     generate WireBodys instead of waffle [default 0]\n           $rebuild   list of variables that will cause rebuild\n       output arguments:\n       usage:\n           if (segments are set)\n               if (length(segments)%4 != 0)\n                   ERROR\n               else\n                   for (i=0; i < length(segments)/4; i++)\n                       xbeg=segments[4*i  ]\n                       ybeg=segments[4*i+1]\n                       xend=segments[4*i+2]\n                       yend=segments[4(i+3]\n                       generate SheetBody from (xbeg,ybeg,0) to (xend,yend,depth)\n                   endfor\n               endif\n           elseif (filename is set)\n               notes:  keywords can either be lowercase or UPPERCASE (not mixedCase)\n               keywords are shown here in UPPERCASE to distinguish them from variables\n\n               POINT  pointname AT xloc           yloc             creates point at xloc,yloc\n                                AT x@pointname+dx y@pointname+dy   creates point  from named point\n                                AT xloc           y@pointname      creates point at same y as named point and at given xloc\n                                AT x@pointname    yloc             creates point at same x as named point and at given yloc\n                                ON linename FRAC  fractDist        creates point on line at given fractional distance\n                                ON linename PERP  pointname        creates point on line that is closest to point\n                                ON linename XLOC  xloc             creates point on line at given xloc\n                                ON linename YLOC  yloc             creates point on line at given yloc\n                                ON linename SAMEX pointname        creates point on line with same x as point\n                                ON linename SAMEY pointname        creates point on line with same y as point\n                                ON linename XSECT linename         creates point at intersection of two lines\n                       Note: POINTs exist in final waffle\n\n               CPOINT --------- same as POINT ------------------   creates construction point ...\n                       Note: CPOINTs do not exist in final waffle\n\n               LINE   linename  pointname pointname [attrName1=attrValue1 [...]]\n                                                                   creates line between points with given attributes\n                       Note: LINEs exist in final waffle (possibly in multiple segments)\n    \n               CLINE  ---------  same as LINE ------------------   creates constrction line ...\n                       Note: CLINEs do not exist in final waffle\n\n               SET    varname expression                           sets varname to expression\n                       Note: varname must not already be currently defined\n\n               PATBEG    varname ncopy                             loops ncopy times with varname=1,...,ncopy\n                       Note: varname must not already be currently defined\n               PATBREAK  expression1 op expression2                break out of pattern if true\n                                                                      op is one of: LT LE EQ GE GT or NE\n               PATEND\n\n               IFTHEN    expression1 op expression2                executes until ENDIF if true\n                                                                      op is one of: LT LE EQ GE GT or NE\n               ENDIF\n           endif\n\n           Faces are attributed with:\n              segment    arbitrary seq number  (bias-1)\n              waffleseg[0]  segment number     (bias-1)\n              waffleseg[1]  subpart in segment (bias-1)"
+  },
+  "vsp3": {
+   "kind": "udp",
+   "summary": "",
+   "args": [
+    {
+     "name": "keeptemps",
+     "doc": "keep temporary files   [default 0]"
+    }
+   ],
+   "detail": "UDPRIM vsp3\n       input arguments (specified as name/value pairs):\n           $filename â  name of vsp3 file\n           keeptemps  keep temporary files   [default 0]\n       output arguments:\n       usage:\n           builds the openVsp models as a series of Bodys flying in formation\n           if vspscript is not in your PATH, you must set the\n               VSP3_ROOT environment variable to point to directory\n               that contains vspscript"
+  },
+  "warp": {
+   "kind": "udf",
+   "summary": "",
+   "args": [
+    {
+     "name": "iface",
+     "doc": "Face index             [default 0]"
+    },
+    {
+     "name": "toler",
+     "doc": "sewing tolerance       [default 0]"
+    }
+   ],
+   "detail": "UDPRIM warp\n       input arguments (specified as name/value pairs):\n           $egadsfile name of EGADS file\n           iface      Face index             [default 0]\n           dist[]     array of norm distances[default 0]\n           $dirn      direction of change    [default \"n\"]\n           toler      sewing tolerance       [default 0]\n       output arguments:\n       usage:\n           if egadsfile is not specified, Body is used from stack\n           warp one Face of a Body via control point movement\n           dist must have (nucp-2)*(nvcp-2) entries\n               where nucp and nvcp are the number of control points\n           dist is specified only for interior control points\n           dirn is one of \"N\" (for normal), \"X\", \"Y\", or \"Z\""
+  },
+  "applyTparams": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "factor",
+     "doc": "tessellation scale factor    [default 1]"
+    }
+   ],
+   "detail": "UDPRIM $$/applyTparams\n       input arguments (specified as name/value pairs):\n           factor    tessellation scale factor    [default 1]\n       output arguments:\n       usage:\n           modifies .tParams[1] and .tParams[2] by factor\n       notes:"
+  },
+  "boxudc": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "dx",
+     "doc": "size in x direction         [default 0]"
+    },
+    {
+     "name": "dy",
+     "doc": "size in y direction         [default 0]"
+    },
+    {
+     "name": "dz",
+     "doc": "size in z direction         [default 0]"
+    }
+   ],
+   "detail": "UDPRIM $$/boxudc\n       input arguments (specified as name/value pairs):\n           dx         size in x direction         [default 0]\n           dy         size in y direction         [default 0]\n           dz         size in z direction         [default 0]\n       output arguments:\n           vol        volume\n       usage:\n           generate box centered at origin\n           dx, dy, and dz must all be positive\n       notes:\n           this UDC was written as a demonstration"
+  },
+  "combine": {
+   "kind": "udc",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM $$/combine Body1 Body1\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           used for backward compatability (because the COMBINE\n               command was removed)\n       notes:"
+  },
+  "contains": {
+   "kind": "udc",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM $$/contains\n       input arguments (specified as name/value pairs):\n       output arguments:\n           contains    =0 if Body1 is fully     within Body2\n                       =1 if Body1 is not fully within Body2\n                       =2 if Body1 is partially within Body2\n                       -3 if Body1 is          outside Body2\n       usage:\n           checks the containment of Body1 w.r.t. Body2\n       notes:\n           leaves the stack unchanged"
+  },
+  "diamond": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "thick",
+     "doc": "maximum thickness           [default 0]"
+    }
+   ],
+   "detail": "UDPRIM $$/diamond\n       input arguments (specified as name/value pairs):\n           thick      maximum thickness           [default 0]\n       output arguments:\n       usage:\n           generate unit chord diamond airfoil\n           thick must be positive\n           airfoil is generated counterclockwise from TE\n       notes:"
+  },
+  "flapz": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "xflap",
+     "doc": "outline of flap (4 doubles)"
+    },
+    {
+     "name": "yflap",
+     "doc": "outline of flap (4 doubles)"
+    },
+    {
+     "name": "theta",
+     "doc": "flap defleection            [default 15]"
+    },
+    {
+     "name": "gap",
+     "doc": "gap betwen flap and wing    [default 0.01]"
+    },
+    {
+     "name": "openEnd",
+     "doc": "=1 to leave gaps at ends    [default 0]"
+    }
+   ],
+   "detail": "UDPRIM $$/flapz\n       input arguments (specified as name/value pairs):\n           xflap      outline of flap (4 doubles)\n           yflap      outline of flap (4 doubles)\n           theta      flap defleection            [default 15]\n           gap        gap betwen flap and wing    [default 0.01]\n           openEnd    =1 to leave gaps at ends    [default 0]\n       output arguments:\n       usage:\n           define (xflap,yflap) counterclockwise\n           hinge is between 2nd and 3rd point of (xflap,yflap)\n           points 1 and 4 should be downstream of trailing edge\n       notes:"
+  },
+  "gen_rot": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "xbeg",
+     "doc": "x-coordinate at beg of axis [default 0]"
+    },
+    {
+     "name": "ybeg",
+     "doc": "y-coordinate at beg of axis [default 0]"
+    },
+    {
+     "name": "zbeg",
+     "doc": "z-coordinate at beg of axis [default 0]"
+    },
+    {
+     "name": "xend",
+     "doc": "x-coordinate at end of axis [default 1]"
+    },
+    {
+     "name": "yend",
+     "doc": "y-coordinate at end of axis [default 1]"
+    },
+    {
+     "name": "zend",
+     "doc": "z-coorindate at end of axis [default 1]"
+    },
+    {
+     "name": "rotang",
+     "doc": "rotation angle (deg)        [default 0]"
+    }
+   ],
+   "detail": "UDPRIM $$/gen_rot\n       input arguments (specified as name/value pairs):\n           xbeg       x-coordinate at beg of axis [default 0]\n           ybeg       y-coordinate at beg of axis [default 0]\n           zbeg       z-coordinate at beg of axis [default 0]\n           xend       x-coordinate at end of axis [default 1]\n           yend       y-coordinate at end of axis [default 1]\n           zend       z-coorindate at end of axis [default 1]\n           rotang     rotation angle (deg)        [default 0]\n       output arguments:\n           azimuth    azimuth   angle in    x-y plane (deg)\n           elevation  elevation angle above x-y plane (deg)\n       usage:\n           general rotation of Group on top of stack\n           beg and end points must not be the same\n       notes:"
+  },
+  "overlaps": {
+   "kind": "udc",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM $$/overlaps\n       input arguments (specified as name/value pairs):\n       output arguments:\n           overlaps    =0 if Body1 and Body2 do not overlap\n                       =1 if Body1 and Body2 do     overlap\n       usage:\n           checks for overlap of Body1 and Body2\n       notes:\n           leaves the stack unchanged"
+  },
+  "popupz": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "xbox",
+     "doc": "outline of popup (4 doubles)"
+    },
+    {
+     "name": "ybox",
+     "doc": "outline of popup (4 doubles)"
+    },
+    {
+     "name": "height",
+     "doc": "change in z for popup       [default 1]"
+    }
+   ],
+   "detail": "UDPRIM $$/popupz\n       input arguments (specified as name/value pairs):\n           xbox       outline of popup (4 doubles)\n           ybox       outline of popup (4 doubles)\n           height     change in z for popup       [default 1]\n       output arguments:\n       usage:\n           scribes a counterclockwise quad and pops it up\n       notes:"
+  },
+  "replicate": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "ncopy",
+     "doc": "number of copies (in 360 deg)"
+    },
+    {
+     "name": "xcent",
+     "doc": "X-center of rotation"
+    },
+    {
+     "name": "ycent",
+     "doc": "Y-center of rotation"
+    },
+    {
+     "name": "toler",
+     "doc": "tolerance for union"
+    }
+   ],
+   "detail": "UDPRIM $$/replicate\n       input arguments (specified as name/value pairs):\n           ncopy      number of copies (in 360 deg)\n           xcent      X-center of rotation\n           ycent      Y-center of rotation\n           toler      tolerance for union\n       output arguments:\n           nunion     number of unions performed\n       usage:\n           makes ncopy copies of Body on top of stack and UNIONS them\n               together with the minimum number of operations\n       notes:"
+  },
+  "splitEdges": {
+   "kind": "udc",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM $$/splitEdges\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           for each Edge that has a mySplits attribute, split\n               the edge at the relative arclengths specified\n               in the value(s) associated with mySplits"
+  },
+  "spoilerz": {
+   "kind": "udc",
+   "summary": "",
+   "args": [
+    {
+     "name": "xbox",
+     "doc": "outline of spoiler (4 doubles)"
+    },
+    {
+     "name": "ybox",
+     "doc": "outline of spolier (4 doubles)"
+    },
+    {
+     "name": "depth",
+     "doc": "depth of cutout"
+    },
+    {
+     "name": "thick",
+     "doc": "thickness of spoiler cover"
+    },
+    {
+     "name": "theta",
+     "doc": "spoiler deflection (deg)"
+    },
+    {
+     "name": "overlap",
+     "doc": "overlap at ends of spoiler"
+    },
+    {
+     "name": "extend",
+     "doc": "extension near hinge"
+    }
+   ],
+   "detail": "UDPRIM $$/spoilerz\n       input arguments (specified as name/value pairs):\n           xbox       outline of spoiler (4 doubles)\n           ybox       outline of spolier (4 doubles)\n           depth      depth of cutout\n           thick      thickness of spoiler cover\n           theta      spoiler deflection (deg)\n           overlap    overlap at ends of spoiler\n           extend     extension near hinge\n       output arguments:\n       usage:\n           scribe a quad in body and remove material\n               to given depth\n           scribe quad in body and create spoiler of\n               given thickness\n           spoiler is larger by overlap on ends defined\n               by [4-1] and [2-3]\n           spoiler is larger by extend on end defined\n               by [1-2]\n       notes:\n           define (xbox,ybox) counterclockwise\n           hinge is between 2nd and 3rd point of (xbox,ybox)"
+  },
+  "swap": {
+   "kind": "udc",
+   "summary": "",
+   "args": [],
+   "detail": "UDPRIM $$/swap\n       input arguments (specified as name/value pairs):\n       output arguments:\n       usage:\n           swaps two entities on top of stack\n       notes:\n           entities may be Bodys of marks"
+  }
+ },
+ "functions": {
+  "pi": {
+   "signature": "pi(x)",
+   "doc": "3.14159...*x"
+  },
+  "min": {
+   "signature": "min(x,y)",
+   "doc": "minimum of x and y"
+  },
+  "max": {
+   "signature": "max(x,y)",
+   "doc": "maximum of x and y"
+  },
+  "sqrt": {
+   "signature": "sqrt(x)",
+   "doc": "square root of x"
+  },
+  "abs": {
+   "signature": "abs(x)",
+   "doc": "absolute value of x"
+  },
+  "int": {
+   "signature": "int(x)",
+   "doc": "integer part of x  (3.5 -> 3, -3.5 -> -3) produces derivative=0"
+  },
+  "nint": {
+   "signature": "nint(x)",
+   "doc": "nearest integer to x produces derivative=0"
+  },
+  "ceil": {
+   "signature": "ceil(x)",
+   "doc": "smallest integer not less than x produces derivative=0"
+  },
+  "floor": {
+   "signature": "floor(x)",
+   "doc": "largest integer not greater than x produces derivative=0"
+  },
+  "mod": {
+   "signature": "mod(a,b)",
+   "doc": "mod(a/b), with same sign as a and b>=0"
+  },
+  "sign": {
+   "signature": "sign(test)",
+   "doc": "returns -1, 0, or +1 produces derivative=0"
+  },
+  "exp": {
+   "signature": "exp(x)",
+   "doc": "exponential of x"
+  },
+  "log": {
+   "signature": "log(x)",
+   "doc": "natural logarithm of x"
+  },
+  "log10": {
+   "signature": "log10(x)",
+   "doc": "common logarithm of x"
+  },
+  "sin": {
+   "signature": "sin(x)",
+   "doc": "sine of x          (in radians)"
+  },
+  "sind": {
+   "signature": "sind(x)",
+   "doc": "sine of x          (in degrees)"
+  },
+  "asin": {
+   "signature": "asin(x)",
+   "doc": "arc-sine of x      (in radians)"
+  },
+  "asind": {
+   "signature": "asind(x)",
+   "doc": "arc-sine of x      (in degrees)"
+  },
+  "cos": {
+   "signature": "cos(x)",
+   "doc": "cosine of x        (in radians)"
+  },
+  "cosd": {
+   "signature": "cosd(x)",
+   "doc": "cosine of x        (in degrees)"
+  },
+  "acos": {
+   "signature": "acos(x)",
+   "doc": "arc-cosine of x    (in radians)"
+  },
+  "acosd": {
+   "signature": "acosd(x)",
+   "doc": "arc-cosine of x    (in degrees)"
+  },
+  "tan": {
+   "signature": "tan(x)",
+   "doc": "tangent of x       (in radians)"
+  },
+  "tand": {
+   "signature": "tand(x)",
+   "doc": "tangent of x       (in degrees)"
+  },
+  "atan": {
+   "signature": "atan(x)",
+   "doc": "arc-tangent of x   (in radians)"
+  },
+  "atand": {
+   "signature": "atand(x)",
+   "doc": "arc-tangent of x   (in degrees)"
+  },
+  "atan2": {
+   "signature": "atan2(y,x)",
+   "doc": "arc-tangent of y/x (in radians)"
+  },
+  "atan2d": {
+   "signature": "atan2d(y,x)",
+   "doc": "arc-tangent of y/x (in degrees)"
+  },
+  "hypot": {
+   "signature": "hypot(x,y)",
+   "doc": "hypotenuse: sqrt(x^2+y^2)"
+  },
+  "hypot3": {
+   "signature": "hypot3(x,y,z)",
+   "doc": "hypotenuse: sqrt(x^2+y^2+z^2)"
+  },
+  "incline": {
+   "signature": "incline(xa,ya,dab,xb,yb)",
+   "doc": "inclination of chord (in degrees) produces derivative=0"
+  },
+  "Xcent": {
+   "signature": "Xcent(xa,ya,dab,xb,yb)",
+   "doc": "X-center of circular arc produces derivative=0"
+  },
+  "Ycent": {
+   "signature": "Ycent(xa,ya,dab,xb,yb)",
+   "doc": "Y-center of circular arc produces derivative=0"
+  },
+  "Xmidl": {
+   "signature": "Xmidl(xa,ya,dab,xb,yb)",
+   "doc": "X-point at midpoint of circular arc produces derivative=0"
+  },
+  "Ymidl": {
+   "signature": "Ymidl(xa,ya,dab,xb,yb)",
+   "doc": "Y-point at midpoint of circular arc produces derivative=0"
+  },
+  "seglen": {
+   "signature": "seglen(xa,ya,dab,xb,yb)",
+   "doc": "length of segment produces derivative=0"
+  },
+  "radius": {
+   "signature": "radius(xa,ya,dab,xb,yb)",
+   "doc": "radius of curvature (or 0 for LINSEG) produces derivative=0"
+  },
+  "sweep": {
+   "signature": "sweep(xa,ya,dab,xb,yb)",
+   "doc": "sweep angle of circular arc (in degrees) produces derivative=0"
+  },
+  "turnang": {
+   "signature": "turnang(xa,ya,dab,xb,yb,dbc,xc,yc)",
+   "doc": "turnnig angle at b (in degrees) produces derivative=0"
+  },
+  "dip": {
+   "signature": "dip(xa,ya,xb,yb,rad)",
+   "doc": "acute dip between arc and chord produces derivative=0"
+  },
+  "smallang": {
+   "signature": "smallang(x)",
+   "doc": "ensures -180<=x<=180"
+  },
+  "val2str": {
+   "signature": "val2str(num,digits)",
+   "doc": "convert num to string (\"%d\" if digits=0, \"%f\" if digits>0, \"%e\" if digits<0)"
+  },
+  "str2val": {
+   "signature": "str2val(string)",
+   "doc": "convert string to value"
+  },
+  "findstr": {
+   "signature": "findstr(str1,str2)",
+   "doc": "find locn of str2 in str1 (bias-1 or 0)"
+  },
+  "slice": {
+   "signature": "slice(str,ibeg,iend)",
+   "doc": "substring of str from ibeg to iend (bias-1)  negative iend counts from end of str"
+  },
+  "token": {
+   "signature": "token(str,num)",
+   "doc": "gets the num'th semicolon-separated token from str"
+  },
+  "strlen": {
+   "signature": "strlen(str)",
+   "doc": "returns number of characters in str"
+  },
+  "filename": {
+   "signature": "filename()",
+   "doc": "returns .csm or .udc filename (without directory but with extension)"
+  },
+  "path": {
+   "signature": "path($pwd)",
+   "doc": "returns present working directory; path($csm): returns directory of current .csm, .cpc, or .udc file; path($root): returns $ESP_ROOT; path($file): returns name of .csm, .cpc, or .udc file"
+  },
+  "prefix": {
+   "signature": "prefix()",
+   "doc": "returns current prefix or --none--"
+  },
+  "ifzero": {
+   "signature": "ifzero(test,ifTrue,ifFalse)",
+   "doc": "if test=0, return ifTrue, else ifFalse"
+  },
+  "ifpos": {
+   "signature": "ifpos(test,ifTrue,ifFalse)",
+   "doc": "if test>0, return ifTrue, else ifFalse"
+  },
+  "ifneg": {
+   "signature": "ifneg(test,ifTrue,ifFalse)",
+   "doc": "if test<0, return ifTrue, else ifFalse"
+  },
+  "ifmatch": {
+   "signature": "ifmatch(str,pat,ifTrue,ifFalse)",
+   "doc": "if str match pat, return ifTrue, else ifFalse ? matches any one character '+ matches one  or more characters * matches zero or more characters"
+  },
+  "ifnan": {
+   "signature": "ifnan(test,ifTrue,ifFalse)",
+   "doc": "if test is NaN, return ifTrue, else ifFalse"
+  }
+ },
+ "atParams": {
+  "@seltype": "selection type (0=node,1=edge,2=face)",
+  "@selbody": "current Body",
+  "@sellist": "list of Nodes/Edges/Faces",
+  "@nbody": "number of Bodys",
+  "@ibody": "current   Body",
+  "@nface": "number of Faces in @ibody or number of EFaces if @itype=4",
+  "@iface": "current   Face  in @ibody (or -2)",
+  "@nedge": "number of Edges in @ibody or number of EEdges if @itype=4",
+  "@iedge": "current   Edge  in @ibody (or -2)",
+  "@nnode": "number of Nodes in @ibody",
+  "@inode": "current   Node  in @ibody (or -2)",
+  "@igroup": "group of @ibody",
+  "@itype": "0=NodeBody, 1=WireBody, 2=SheetBody, 3=SolidBody, 4=ErepBody",
+  "@nbors": "number of incident Edges",
+  "@xmin": "x-min of bboxes or x at beg of Edge",
+  "@ymin": "y-min of bboxes or y at beg of Edge",
+  "@zmin": "z-min of bboxes or z at beg of Edge",
+  "@xmax": "x-max of bboxes or x at end of Edge",
+  "@ymax": "y-max of bboxes or y at end of Edge",
+  "@zmax": "z-max of bboxes or z at end of Edge",
+  "@length": "length of Edges",
+  "@area": "area of Faces or surface area of body",
+  "@volume": "volume of body (if a solid)",
+  "@xcg": "location of center of gravity",
+  "@ycg": "location of center of gravity",
+  "@zcg": "location of center of gravity",
+  "@Ixx": "centroidal moment of inertia",
+  "@Ixy": "centroidal moment of inertia",
+  "@Ixz": "centroidal moment of inertia",
+  "@Iyx": "centroidal moment of inertia",
+  "@Iyy": "centroidal moment of inertia",
+  "@Iyz": "centroidal moment of inertia",
+  "@Izx": "centroidal moment of inertia",
+  "@Izy": "centroidal moment of inertia",
+  "@Izz": "centroidal moment of inertia",
+  "@toler": "maximum tolerance (at last SELECT)",
+  "@signal": "current signal code",
+  "@nwarn": "number of warnings (at last SELECT)",
+  "@edata": "only set up by EVALUATE statement",
+  "@stack": "Bodys on stack; 0=Mark; -1=none",
+  "@scope": "scoping level (at last SELECT)",
+  "@version": "version number"
+ }
+}

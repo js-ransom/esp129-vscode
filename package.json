@@ -1,8 +1,8 @@
 {
   "name": "esp129-opencsm",
   "displayName": "ESP 1.29 OpenCSM (.csm / .udc)",
-  "description": "Syntax highlighting, hover help, colour themes and a live ESP side panel for Engineering Sketch Pad (ESP 1.29) OpenCSM .csm/.udc files.",
-  "version": "0.3.0",
+  "description": "Syntax highlighting, hover help, argument hints, colour themes and a live ESP side panel for Engineering Sketch Pad (ESP 1.29) OpenCSM .csm/.udc files.",
+  "version": "0.3.1",
   "publisher": "local-esp129",
   "license": "MIT",
   "repository": {
@@ -170,8 +170,7 @@
           "comments": false,
           "strings": false
         },
-        "editor.suggestOnTriggerCharacters": false,
-        "editor.parameterHints.enabled": false
+        "editor.suggestOnTriggerCharacters": false
       }
     },
     "keybindings": [

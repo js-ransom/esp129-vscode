@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Brought back the argument hint box (e.g. `CYLINDER xbeg ybeg …`) that
+  shows a command's arguments as you type them.
+
 ## 0.3.0
 
 - Removed the error checker ("did you mean" squiggles and quick fixes),

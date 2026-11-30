@@ -1,11 +1,11 @@
-// VS Code glue: hover help, go to definition, outline, and running ESP (terminal / side panel).
+// VS Code glue: hover help, argument hints, go to definition, outline, and running ESP (terminal / side panel).
 // Highlighting itself is declarative (syntaxes/, themes/, language-configuration.json).
 'use strict';
 const vscode = require('vscode');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { analyze, docs } = require('./analyzer');
+const { analyze, signatureOf, docs } = require('./analyzer');
 const { EspViewer } = require('./viewer');
 
 const LANG = 'opencsm';
@@ -104,6 +104,23 @@ class Hovers {
   }
 }
 
+// ------------------------------------------------------------ signature help
+class Signatures {
+  provideSignatureHelp(document, position) {
+    const st = statementAt(document, position);
+    if (st.argIndex < 0 || st.inComment) return null;
+    const sig = signatureOf(st.keyword);
+    if (!sig) return null;
+    const info = new vscode.SignatureInformation(docs.commands[st.keyword].signature, docs.commands[st.keyword].summary);
+    info.parameters = sig.params.map((p) => new vscode.ParameterInformation(p));
+    const help = new vscode.SignatureHelp();
+    help.signatures = [info];
+    help.activeSignature = 0;
+    help.activeParameter = Math.min(st.argIndex, sig.params.length - 1);
+    return help;
+  }
+}
+
 // ------------------------------------------------- definitions & outline
 class Definitions {
   provideDefinition(document, position) {
@@ -192,6 +209,7 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(SELECTOR, new Hovers()),
+    vscode.languages.registerSignatureHelpProvider(SELECTOR, new Signatures(), ' '),
     vscode.languages.registerDefinitionProvider(SELECTOR, new Definitions()),
     vscode.languages.registerDocumentSymbolProvider(SELECTOR, new Symbols()),
     output,

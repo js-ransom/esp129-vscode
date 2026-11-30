@@ -38,13 +38,11 @@ check('.csm files open as OpenCSM', async () => {
   assert.strictEqual(doc.languageId, 'opencsm');
 });
 
-check('no squiggles, completions or argument pop-ups from the extension', async () => {
+check('no squiggles or auto-complete from the extension', async () => {
   const doc = await vscode.workspace.openTextDocument({ language: 'opencsm', content: 'Box 0 0 0 spna 1 1\nSET x sqr(2)\nEND\n' });
   await vscode.window.showTextDocument(doc);
   await sleep(800);
   assert.deepStrictEqual(vscode.languages.getDiagnostics(doc.uri), []);
-  const help = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', doc.uri, new vscode.Position(0, 6), ' ');
-  assert.ok(!help || !help.signatures.length, 'unexpected signature help');
   const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(1, 0));
   const fromUs = list.items.filter((i) => i.kind !== vscode.CompletionItemKind.Snippet && i.kind !== vscode.CompletionItemKind.Text);
   assert.strictEqual(fromUs.length, 0, `unexpected completions: ${fromUs.slice(0, 5).map((i) => i.label)}`);
@@ -68,6 +66,13 @@ check('hover on a UDP argument and on a parameter', async () => {
   hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, posOf(doc, 'half_w  0', 1));
   text = hovers.flatMap((h) => h.contents.map((c) => c.value || c)).join('\n');
   assert.ok(text.includes('SET       half_w   width/2'), text);
+});
+
+check('signature help while typing arguments', async () => {
+  const doc = await open('sample.csm');
+  const help = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', doc.uri, posOf(doc, 'BOX       0  -half_w', 13), ' ');
+  assert.ok(help && help.signatures[0].label.startsWith('BOX'), JSON.stringify(help));
+  assert.strictEqual(help.activeParameter, 1);
 });
 
 check('go to definition: parameter -> DESPMTR, RESTORE -> STORE', async () => {

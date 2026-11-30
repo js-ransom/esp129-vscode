@@ -48,6 +48,7 @@ Then open any `.csm` file. To use the matching colours: Cmd+K Cmd+T → **ESP Da
 | --- | --- |
 | Syntax highlighting | Every OpenCSM statement, coloured by family: flow control (`IFTHEN`, `PATBEG`), parameters (`DESPMTR`, `SET`), primitives (`BOX`, `UDPRIM`), grown (`EXTRUDE`, `BLEND`), booleans (`UNION`, `SUBTRACT`), transforms, sketch commands. Also UDP names and argument names, `$strings`, `@`-parameters, built-in functions, `.size`-style suffixes, `"quoted expressions"`, `\` continuations and `<< … >>` inline data. Everything after `END` is dimmed and struck through, because ESP ignores it. |
 | Hover help | Hover a command, function, `@`-parameter, UDP or UDP argument for its ESP 1.29 reference text. Hover a parameter to see the line that defines it. |
+| Argument hints | When you type a space after a command, a small box shows its arguments, e.g. `CYLINDER xbeg ybeg zbeg xend yend zend radius`, with the one you're on highlighted. |
 | Go to definition / Outline | F12 on a parameter jumps to its `DESPMTR`/`SET`, and F12 on a `RESTORE` name jumps to its `STORE`. The Outline shows parameters, stored bodies and `# ----- section` banners. |
 | Editing | `#` toggles comments (Cmd+/), auto-indent inside `PATBEG`/`IFTHEN`/`SKBEG`/`MARK`… blocks, folding of those blocks, bracket/quote auto-closing, 3-space indents like the ESP examples. |
 | Snippets | Type a prefix and press **Ctrl+Space** (nothing pops up by itself): `header`, `section`, `despmtr`, `despmtr-array`, `set`, `box`, `cylinder`, `sphere`, `cone`, `patbeg`, `ifthen`, `ifelse`, `catbeg`, `blend`, `rule`, `skbeg`, `naca`, `ellipse`, `store`, `color`, `udc`. |
@@ -73,9 +74,9 @@ Then open any `.csm` file. To use the matching colours: Cmd+K Cmd+T → **ESP Da
 - Closing the panel stops `serveESP` and deletes the `portNNNN.jrnl` file it
   wrote next to your model.
 
-No pop-ups while you type: there is no error checking, auto-complete or
-argument hint box. Hover is the only help that appears, and only when you
-point at something.
+No error checking or auto-complete pops up while you type. The only help that
+appears is the argument hint box after a command, and hover when you point at
+something.
 
 Settings (Cmd+, then search "ESP"):
 

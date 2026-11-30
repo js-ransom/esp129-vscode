@@ -1,81 +1,28 @@
 // node --test test/analyzer.test.js
+// The analyzer now only feeds Go to Definition and the Outline.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { analyze, suggest } = require('../src/analyzer');
+const { analyze } = require('../src/analyzer');
 
-const sample = (f) => fs.readFileSync(path.join(__dirname, '..', 'samples', f), 'utf8');
-const lineOf = (text, needle) => text.split('\n').findIndex((l) => l.includes(needle));
+const sample = fs.readFileSync(path.join(__dirname, '..', 'samples', 'sample.csm'), 'utf8');
 
-test('the showcase sample (which builds in ESP 1.29) has no findings', () => {
-  assert.deepStrictEqual(analyze(sample('sample.csm')).diagnostics, []);
-});
-
-test('every planted mistake is found, with the right suggestion', () => {
-  const text = sample('mistakes.csm');
-  const diags = analyze(text).diagnostics;
-  const expect = [
-    ['Box       0', 'BOX'],
-    ['TRANSLAT  0', 'TRANSLATE'],
-    ['spna*chord', 'span'],
-    ['span^2/aera', 'area'],
-    ['sqr(span)', 'sqrt'],
-    ['@volum', '@volume'],
-    ['span.siz', 'size'],
-    ['CYLINDER  0', null],
-    ['nacca', 'naca'],
-    ['naca   thicknes', 'thickness'],
-    ['\\  extrude up', '#'],
-    ['RESTORE   wingg', 'wing'],
-    ['ENDIF', null],
-  ];
-  for (const [needle, fix] of expect) {
-    const line = lineOf(text, needle);
-    const hit = diags.find((d) => d.line === line);
-    assert.ok(hit, `nothing reported on line ${line + 1} (${needle})`);
-    if (fix) assert.ok(hit.suggestions.includes(fix), `line ${line + 1}: expected '${fix}' in ${JSON.stringify(hit.suggestions)}`);
+test('finds every parameter definition in the sample', () => {
+  const names = analyze(sample).declarations.map((d) => d.name);
+  for (const n of ['hole_x', 'length', 'width', 'thick', 'nholes', 'series', 'r_hole', 'mass', 'half_w', 'area0', 'i']) {
+    assert.ok(names.includes(n), `${n} missing`);
   }
-  // the squiggle covers just the misspelt word
-  const spna = diags.find((d) => d.message.includes("'spna'"));
-  const l = text.split('\n')[spna.line];
-  assert.strictEqual(l.slice(spna.start, spna.end), 'spna');
 });
 
-test('parameters defined later, PREFIX and inline data are understood', () => {
-  const text = [
-    'SET       a   b+1          # b is SET below: info, not a warning',
-    'SET       b   2',
-    'PREFIX    wing',
-    'SET       :span  10',
-    'SET       c   wing:span+:span',
-    'PREFIX    .',
-    'UDPRIM    editAttr  filename <<',
-    '   FACE HAS tagType=upper',
-    '   SET      capsGroup=skin',
-    '>>',
-    'END',
-  ].join('\n');
-  const diags = analyze(text).diagnostics;
-  assert.strictEqual(diags.length, 1, JSON.stringify(diags));
-  assert.strictEqual(diags[0].severity, 'info');
+test('finds STORE names with their lines', () => {
+  const stores = analyze(sample).stores;
+  assert.deepStrictEqual(stores.map((s) => s.name), ['plate']);
+  assert.match(sample.split('\n')[stores[0].line], /^STORE\s+plate/);
 });
 
-test('a backslash inside quotes still continues the line', () => {
-  const text = 'DESPMTR   xs   "0.1; 0.2;\\\n                0.3; 0.4;"\nSET y xs.size\nEND\n';
-  assert.deepStrictEqual(analyze(text).diagnostics, []);
-});
-
-test('.udc rules', () => {
-  const udc = 'INTERFACE  len  in  1\nDESPMTR    x  1\nBOX 0 0 0 len len len\nEND\n';
-  const msgs = analyze(udc, { isUdc: true }).diagnostics.map((d) => d.message);
-  assert.ok(msgs.some((m) => m.includes('DESPMTR is not allowed in a .udc')));
-  const csm = 'INTERFACE  len  in  1\nEND\n';
-  assert.ok(analyze(csm).diagnostics.some((d) => d.message.includes('only allowed in a .udc')));
-});
-
-test('suggest() ranks close matches and handles transpositions', () => {
-  assert.deepStrictEqual(suggest('spna', ['span', 'spar', 'chord']).slice(0, 1), ['span']);
-  assert.deepStrictEqual(suggest('zzzzzz', ['span']), []);
+test('PREFIX and continuation lines are understood', () => {
+  const text = 'PREFIX wing\nSET :span \\\n   10\nPREFIX .\nEND\n';
+  assert.deepStrictEqual(analyze(text).declarations.map((d) => d.name), ['wing:span']);
 });

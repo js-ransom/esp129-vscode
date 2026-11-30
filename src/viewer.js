@@ -40,7 +40,8 @@ function freePort(from) {
       if (p > from + 200) return reject(new Error('no free port'));
       const srv = net.createServer();
       srv.once('error', () => tryPort(p + 1));
-      srv.listen(p, () => srv.close(() => resolve(p)));
+      // bind like serveESP does (all IPv4 interfaces); an IPv6-only test misses it
+      srv.listen(p, '0.0.0.0', () => srv.close(() => resolve(p)));
     };
     tryPort(from);
   });

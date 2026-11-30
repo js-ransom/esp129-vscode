@@ -38,33 +38,19 @@ check('.csm files open as OpenCSM', async () => {
   assert.strictEqual(doc.languageId, 'opencsm');
 });
 
-check('the clean sample has no ESP diagnostics', async () => {
-  const doc = await open('sample.csm');
-  await sleep(500);
-  assert.deepStrictEqual(vscode.languages.getDiagnostics(doc.uri).filter((d) => d.source === 'ESP'), []);
-});
-
-check('mistakes.csm gets a squiggle on each planted mistake', async () => {
-  const doc = await open('mistakes.csm');
-  const diags = await diagnosticsFor(doc.uri, 14);
-  assert.ok(diags.length >= 14, `only ${diags.length} diagnostics`);
-  const spna = diags.find((d) => d.message.includes("'spna'"));
-  assert.strictEqual(doc.getText(spna.range), 'spna');
-  assert.strictEqual(spna.severity, vscode.DiagnosticSeverity.Warning);
-  const tr = diags.find((d) => d.message.includes('TRANSLAT'));
-  assert.strictEqual(tr.severity, vscode.DiagnosticSeverity.Error);
-});
-
-check('quick fix offers and applies the suggestion', async () => {
-  const doc = await open('mistakes.csm');
-  const diags = await diagnosticsFor(doc.uri, 14);
-  const spna = diags.find((d) => d.message.includes("'spna'"));
-  const actions = await vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, spna.range, vscode.CodeActionKind.QuickFix.value);
-  const fix = actions.find((a) => a.title === "Change to 'span'");
-  assert.ok(fix, `actions: ${actions.map((a) => a.title).join(', ')}`);
-  await vscode.workspace.applyEdit(fix.edit);
-  assert.ok(doc.lineAt(spna.range.start.line).text.includes('span*chord'));
-  await vscode.commands.executeCommand('workbench.action.files.revert');
+check('no squiggles, completions or argument pop-ups from the extension', async () => {
+  const doc = await vscode.workspace.openTextDocument({ language: 'opencsm', content: 'Box 0 0 0 spna 1 1\nSET x sqr(2)\nEND\n' });
+  await vscode.window.showTextDocument(doc);
+  await sleep(800);
+  assert.deepStrictEqual(vscode.languages.getDiagnostics(doc.uri), []);
+  const help = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', doc.uri, new vscode.Position(0, 6), ' ');
+  assert.ok(!help || !help.signatures.length, 'unexpected signature help');
+  const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(1, 0));
+  const fromUs = list.items.filter((i) => i.kind !== vscode.CompletionItemKind.Snippet && i.kind !== vscode.CompletionItemKind.Text);
+  assert.strictEqual(fromUs.length, 0, `unexpected completions: ${fromUs.slice(0, 5).map((i) => i.label)}`);
+  const cfg = vscode.workspace.getConfiguration('editor', { languageId: 'opencsm' });
+  assert.strictEqual(cfg.get('quickSuggestions').other, false);
+  await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
 });
 
 check('hover on a command shows the ESP reference', async () => {
@@ -82,24 +68,6 @@ check('hover on a UDP argument and on a parameter', async () => {
   hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, posOf(doc, 'half_w  0', 1));
   text = hovers.flatMap((h) => h.contents.map((c) => c.value || c)).join('\n');
   assert.ok(text.includes('SET       half_w   width/2'), text);
-});
-
-check('completion: commands at line start, parameters in arguments', async () => {
-  const doc = await open('sample.csm');
-  const end = posOf(doc, 'END');
-  let list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, end);
-  assert.ok(list.items.some((i) => i.label === 'TRANSLATE'), 'TRANSLATE not offered');
-  const arg = posOf(doc, 'BOX       0  -half_w', 10);
-  list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, arg);
-  const labels = list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
-  for (const want of ['length', 'sqrt', '@volume']) assert.ok(labels.includes(want), `${want} not offered`);
-});
-
-check('signature help while typing arguments', async () => {
-  const doc = await open('sample.csm');
-  const help = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', doc.uri, posOf(doc, 'BOX       0  -half_w', 13), ' ');
-  assert.ok(help && help.signatures[0].label.startsWith('BOX'), JSON.stringify(help));
-  assert.strictEqual(help.activeParameter, 1);
 });
 
 check('go to definition: parameter -> DESPMTR, RESTORE -> STORE', async () => {

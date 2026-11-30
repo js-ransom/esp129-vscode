@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Removed the error checker ("did you mean" squiggles and quick fixes),
+  auto-complete and argument hint pop-ups. Hover help, highlighting, snippets,
+  Go to Definition, Outline and the ESP side panel stay.
+- Fixed: the side panel could pick a port already used by another serveESP.
+
 ## 0.2.0
 
 - **ESP: Run and Show Beside** (Cmd+Shift+Enter): runs serveESP in the VS Code

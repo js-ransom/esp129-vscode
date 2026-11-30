@@ -1,8 +1,8 @@
 {
   "name": "esp129-opencsm",
   "displayName": "ESP 1.29 OpenCSM (.csm / .udc)",
-  "description": "Syntax highlighting, error checking with suggested fixes, hovers, completions, colour themes and a live ESP side panel for Engineering Sketch Pad (ESP 1.29) OpenCSM files.",
-  "version": "0.2.0",
+  "description": "Syntax highlighting, hover help, colour themes and a live ESP side panel for Engineering Sketch Pad (ESP 1.29) OpenCSM .csm/.udc files.",
+  "version": "0.3.0",
   "publisher": "local-esp129",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,6 @@
   },
   "categories": [
     "Programming Languages",
-    "Linters",
     "Snippets",
     "Themes"
   ],
@@ -151,22 +150,7 @@
         "esp129.espRoot": {
           "type": "string",
           "default": "~/ESP129/EngSketchPad",
-          "description": "ESP_ROOT folder (the one that contains ESPenv.sh). Used by 'Open in ESP' and to find $$/ .udc files."
-        },
-        "esp129.diagnostics.enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Check .csm/.udc files for typos, undefined parameters and unmatched blocks as you type."
-        },
-        "esp129.diagnostics.undefinedSeverity": {
-          "type": "string",
-          "enum": [
-            "error",
-            "warning",
-            "information"
-          ],
-          "default": "warning",
-          "description": "How to show parameters that are used but never defined."
+          "description": "ESP_ROOT folder (the one that contains ESPenv.sh). Used to run serveESP."
         },
         "esp129.viewer.rebuildOnSave": {
           "type": "boolean",
@@ -182,10 +166,12 @@
         "editor.detectIndentation": true,
         "editor.wordBasedSuggestions": "off",
         "editor.quickSuggestions": {
-          "other": true,
+          "other": false,
           "comments": false,
           "strings": false
-        }
+        },
+        "editor.suggestOnTriggerCharacters": false,
+        "editor.parameterHints.enabled": false
       }
     },
     "keybindings": [
@@ -204,7 +190,6 @@
     "test": "npm run test:grammar && npm run test:analyzer",
     "test:grammar": "vscode-tmgrammar-test -g syntaxes/opencsm.tmLanguage.json \"test/grammar.test.csm\"",
     "test:analyzer": "node --test test/analyzer.test.js",
-    "test:corpus": "node test/corpus.js . ~/ESP129/EngSketchPad",
     "package": "vsce package"
   },
   "devDependencies": {
